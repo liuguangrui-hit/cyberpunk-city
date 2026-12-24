@@ -276,13 +276,13 @@
     <div>
       <p class="eyebrow">AI SCIENTIST GAME LAB · UNREAL ENGINE 5.9 + BLENDER 4.5</p>
       <h1>Exchange Quay 赛博朋克都市</h1>
-      <p class="intro">基于模块化 Blender 资产库与 Unreal Engine 5.9 C++ 实时构建的可步行可驾驶雨后白昼未来都市，完整复现原帖第三人称步行、跑车驾驶与换挡、上掀蝴蝶门劫车、行人巡逻语音对话、实时雷达小地图与速度表，并经过九轮实机录屏与原帖逐段并排审计达标。</p>
+      <p class="intro">基于 Blender 4.5 + MPFB2 真人解剖角色与 Epic 高模超跑资产库，在 Unreal Engine 5.9 DX12 Lumen 中实时构建的可步行可驾驶晴朗雨后白昼未来都市。完整复现原帖第三人称真实动捕行走/奔跑/举枪瞄准、跑车四挡驾驶、58° 上扬真切割蝴蝶门劫车与司机翻倒动捕、行人语音对话、实时雷达与速度表，并经过十二轮实机录屏、逐帧目检与 ffmpeg 零冻结门禁验收。</p>
     </div>
     <div class="badges">
-      <span class="badge perf">实测 103.75 FPS · 1% Low 77.60 FPS</span>
-      <span class="badge">Unreal Engine 5.9 DX12 Lumen</span>
-      <span class="badge">50 模块化 FBX · 428 场景实例</span>
-      <span class="badge">Win64 Shipping 725 MB</span>
+      <span class="badge perf">实测 92.78 FPS · 1% Low 65.67 FPS · 0 帧冻结</span>
+      <span class="badge">UE 5.9 DX12 Lumen · 体积云</span>
+      <span class="badge">MPFB2 真人 + Epic SK_Mannequin 动捕</span>
+      <span class="badge">789 场景实例 · 680 m 城市峡谷</span>
     </div>
   </header>
 
@@ -308,17 +308,17 @@
       <div class="card">
         <h3 style="margin:0 0 12px;font-size:15px;">工程与实测参数</h3>
         <ul class="spec-list">
-          <li><span>引擎与渲染</span><span>Unreal Engine 5.9 · DX12 SM6 · Lumen · TSR</span></li>
-          <li><span>实测帧率</span><span>平均 103.75 FPS · 1% Low 77.60 FPS（9.64 ms）</span></li>
-          <li><span>建模与贴图</span><span>Blender 4.5.18 LTS · 42 张 2K PBR 与灯牌贴图</span></li>
-          <li><span>城市规模</span><span>14 栋建筑变体 · 8 套高架天桥 · 428 个实例</span></li>
-          <li><span>载具与角色</span><span>5 款骨骼跑车（四轮与蝴蝶门独立可动）· 7 角色</span></li>
-          <li><span>核心玩法</span><span>第三人称步行 · 四挡驾驶 · 拦车劫车 · 市民对话</span></li>
-          <li><span>音频与界面</span><span>15 轨 WAV 音效配乐与神经语音 · 实时 HUD</span></li>
-          <li><span>独立构建</span><span>Win64 Shipping 可执行包 725 MB · RTX 5070 Ti</span></li>
+          <li><span>引擎与渲染</span><span>Unreal Engine 5.9 · DX12 SM6 · Lumen · TSR · VolumetricCloud</span></li>
+          <li><span>实测帧率</span><span>平均 92.78 FPS · 1% Low 65.67 FPS（10.78 ms）· 0 冻结</span></li>
+          <li><span>真实角色与动捕</span><span>Blender MPFB2 7 款真人解剖角色 · 1:1 绑定 SK_Mannequin 动捕</span></li>
+          <li><span>高模超跑与座舱</span><span>5 款 21k 面 Epic 超跑 · 真切割 58° 蝴蝶门 · 半透明玻璃座舱</span></li>
+          <li><span>城市规模与材质</span><span>789 实例 · 680 m 无阻挡峡谷 · Poly Haven 2K/4K 白昼 PBR</span></li>
+          <li><span>核心玩法</span><span>第三人称动捕步行/瞄准 · 四挡驾驶 · 拦车劫车 · 市民对话</span></li>
+          <li><span>音频与界面</span><span>15 轨 WAV 音效配乐与神经语音 · 实时雷达/罗盘/速度表</span></li>
+          <li><span>独立构建</span><span>Win64 Shipping 独立可执行包 · RTX 5070 Ti 实测</span></li>
         </ul>
         <div class="note-box">
-          在线游玩说明：经核查，当前提交站服务器未部署公网 Pixel Streaming 网页串流服务，因此本页提供完整实机游玩视频、原帖并排对照视频与九轮审计图；Windows 独立运行包与 UE 5.9 可编辑工程已完整归档在 ROG 节点可供直接游玩与二次开发。
+          在线游玩说明：经核查，当前节点未部署公网 Pixel Streaming 网页串流服务，因此本页提供经 ffmpeg freezedetect 零冻结认证的 1080p 实机游玩录像、原帖并排对照视频与十二轮视觉审计图；Windows 独立运行包与 UE 5.9 可编辑工程均完整归档在 ROG 节点可供直接游玩与二次开发。
         </div>
       </div>
     </div>
@@ -343,48 +343,48 @@
     <div class="strip-stack">
       <figure>
         <img src="media/compare_beat1_drive.jpg" alt="片段一：蓝车加速穿越 Exchange Quay 十字路口并排对照">
-        <figcaption><strong>片段一 · 十字路口驾车加速</strong>：左为原帖 0s–6s，右为 UE 5.9 Shipping 实机画面。展现雨后湿滑柏油与水洼镜面倒影、VIVARIUM 玻璃弧形天桥、对向双车道车流及右下角四挡速度表。</figcaption>
+        <figcaption><strong>片段一 · 十字路口驾车加速</strong>：左为原帖 0s–6s，右为 UE 5.9 Shipping V12 实机画面。展现 21k 面金属蓝超跑、Poly Haven 2K 雨后湿柏油水洼镜面反射、VIVARIUM 玻璃弧形天桥、金环雕塑、双车道车流及四挡速度表。</figcaption>
       </figure>
       <figure>
         <img src="media/compare_beat2_walk.jpg" alt="片段二：斑马线第三人称步行与仰望高楼并排对照">
-        <figcaption><strong>片段二 · 斑马线步行与仰望摩天楼群</strong>：主角下车步入 50 限速斑马线，白蓝 V 纹战术夹克清晰可见；抬头可见 PHASE / PRISM / HOST / METRE 弧形玻璃幕墙大楼、斜撑钢架与高空巡航无人机。</figcaption>
+        <figcaption><strong>片段二 · 真实动捕步行与仰望摩天楼群</strong>：MPFB2 真人主角身着长袖白蓝 V 纹战术夹克（含腋下零穿模遮罩），以 Epic 真实行走动捕跨过斑马线；抬头可见 Rosée / KINJO / VIVARIUM、斜撑钢架、蓝天体积云与高空巡航无人机。</figcaption>
       </figure>
       <figure>
         <img src="media/compare_beat3_carjack.jpg" alt="片段三与四：拦停枪灰跑车并掀蝴蝶门劫车驶离并排对照">
-        <figcaption><strong>片段三与四 · 拦车、掀蝴蝶门劫车与换车疾驰</strong>：举手拦停对向枪灰跑车，靠近触发浮动 E 键交互标签与上掀蝴蝶门，弹出原司机并弹出底部英文神经语音字幕，随后坐入主驾飙升至 124 km/h 驶离。</figcaption>
+        <figcaption><strong>片段三与四 · 举枪拦车、58° 上扬蝴蝶门劫车与南向疾驰</strong>：过肩瞄准动捕（MF_Pistol_Idle_ADS）惊动行人并拦停枪灰超跑，近身触发 58° 上扬真切割蝴蝶门与拉拽动捕，原司机以 MM_Death_Back_01 动捕翻倒在湿路面并触发英文字幕，随后驾车以 88 km/h 顺畅穿过 680 m 无阻挡摩天峡谷。</figcaption>
       </figure>
     </div>
 
     <div class="dual-grid">
       <figure>
-        <img src="media/gameplay_contact_sheet.jpg" alt="UE 5.9 实机 36 秒全流程 12 帧接触表">
-        <figcaption><strong>36 秒全流程 12 帧实机接触表</strong>：单次连续录制覆盖蓝车起步加速、停车下车、步行对话、举手拦车、掀门劫车与枪灰跑车南向疾驰全链路。</figcaption>
+        <img src="media/gameplay_contact_sheet.jpg" alt="UE 5.9 实机 35 秒零冻结全流程 12 帧接触表">
+        <figcaption><strong>35 秒零冻结全流程 12 帧实机接触表</strong>：ffmpeg freezedetect 实测 0 冻结段，覆盖蓝车起速、步行仰望、举枪拦车、58° 蝴蝶门劫车与枪灰超跑 88 km/h 驶过双 VIVARIUM 峡谷全链路。</figcaption>
       </figure>
       <figure>
-        <img src="media/blender_assets_sheet.jpg" alt="Blender 4.5 模块化城市资产库与跑车角色看图验收">
-        <figcaption><strong>Blender 4.5 模块化资产库预演</strong>：Cycles OptiX 看图验收，包含可复用摩天楼模块、透明叶卡红枫与棕榈、五款刚性骨骼跑车与七款连续人体角色。</figcaption>
+        <img src="media/blender_assets_sheet.jpg" alt="Blender MPFB2 真人角色、Epic V5 高模超跑与 UE 5.9 实机特写">
+        <figcaption><strong>MPFB2 真人资产、21k 超跑与 UE 5.9 实机特写</strong>：7 款绑定 SK_Mannequin 的真人角色（含写实虹膜/发丝/战衣）、5 款真切割蝴蝶门 Epic 超跑及 UE 5.9 实时动捕瞄准与劫车特写。</figcaption>
       </figure>
     </div>
   </section>
 
   <section id="iterations">
-    <h2>九轮实机自审与关键修复摘要</h2>
+    <h2>十二轮实机自审与关键修复摘要</h2>
     <div class="audit-grid">
       <div class="audit-card">
-        <h3>坐标轴与 OFPA 脏地图根治</h3>
-        <p>修复 UE 5.9 Python 旋转参数顺序导致的建筑前倾倒地，并在重建前物理清理 OFPA 外部 Actor 缓存，实现 428 实例 0 歪斜、0 挡道。</p>
+        <h3>MPFB2 真人 + Epic 真实动捕重造</h3>
+        <p>全面废弃早期简模人偶，采用 Blender MPFB2 解剖人体与 8 套 MakeHuman 服装/发型/皮肤包，1:1 传递权重至 UE 5.9 SK_Mannequin 驱动全套 Epic 真人动捕并消除腋下穿模。</p>
       </div>
       <div class="audit-card">
-        <h3>骨骼材质与底盘碰撞校准</h3>
-        <p>为 133 个原生材质中所有车辆与角色材质启用 Skeletal Mesh 编译标志消除灰模，并抬高底盘扫掠盒 16 cm 配合法线过滤消除贴地卡滞。</p>
+        <h3>Epic 21k 超跑与 58° 真切割蝴蝶门</h3>
+        <p>基于 Epic SM_SportsCar 精细分离实体车门曲面并加厚，内置完整驾驶座舱、透明玻璃可见驾驶员、嵌入式 LED 尾灯格栅及 58° 仰角剪刀蝴蝶门运动学。</p>
       </div>
       <div class="audit-card">
-        <h3>车流编排与劫车解刹闭环</h3>
-        <p>按南向、北向、东向拆分车流环路消除掉头穿行，同步拦停时机与蝴蝶门展开动画，并在上车接管时释放手刹实现 124 km/h 流畅驶离。</p>
+        <h3>Poly Haven 2K/4K 白昼实拍与 680 m 峡谷</h3>
+        <p>引入 Poly Haven 实拍湿沥青、花岗岩大砖与 4K 白昼天穹，清除主干道旧背景楼阻挡并扩建至 789 实例与 360° 天际线，彻底消除暗黑塑料感与尽头白边。</p>
       </div>
       <div class="audit-card">
-        <h3>纯净句柄录屏与 103 FPS 性能</h3>
-        <p>切换 Win64 Shipping 构建并采用 Win32 PrintWindow 自动裁边采集，杜绝系统弹窗与 DPI 留黑，在同步录屏下仍稳定跑出 103.75 FPS。</p>
+        <h3>零冻结门禁与 92.78 FPS 实机性能</h3>
+        <p>劫车期采用持续环绕镜头、录屏提前 4 秒优雅收尾并接入 ffmpeg freezedetect 自动校验（0 冻结段），Win64 Shipping 同步录屏稳定 92.78 FPS / 1% Low 65.67 FPS。</p>
       </div>
     </div>
   </section>
