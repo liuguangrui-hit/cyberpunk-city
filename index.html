@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exchange Quay · 赛博朋克城市可玩复现 · Unreal Engine 5.9</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --bg: #0b0f15;
+      --surface: #131a24;
+      --surface-2: #1a2331;
+      --border: rgba(154, 194, 224, 0.16);
+      --text: #eaf0f7;
+      --muted: #93a4b8;
+      --accent: #38c6e8;
+      --amber: #f2b43c;
+      --emerald: #34d399;
+      --radius: 12px;
+      --maxw: 1260px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 18% 0%, #172538 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    main { max-width: var(--maxw); margin: 0 auto; padding: 32px 20px 64px; }
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin: 0 0 8px;
+      font-weight: 600;
+    }
+    h1 { margin: 0; font-size: clamp(26px, 4vw, 40px); font-weight: 700; letter-spacing: -0.02em; }
+    .intro { margin: 10px 0 0; color: var(--muted); max-width: 760px; font-size: 15px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #cde4f5;
+      white-space: nowrap;
+    }
+    .badge.perf {
+      border-color: rgba(52, 211, 153, 0.35);
+      color: #a7f3d0;
+      background: rgba(52, 211, 153, 0.09);
+    }
+    section { margin-top: 38px; }
+    h2 {
+      font-size: 20px;
+      margin: 0 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h2::before {
+      content: "";
+      width: 4px;
+      height: 18px;
+      border-radius: 2px;
+      background: var(--accent);
+      display: inline-block;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #05070b;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: aspect-ratio 0.25s ease;
+    }
+    .video-wrap.wide-compare {
+      aspect-ratio: 1920 / 590;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #05070b;
+    }
+    .video-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, #1b7ea1, #269ec2);
+      border-color: rgba(110, 224, 255, 0.45);
+      color: #fff;
+    }
+    .btn:hover { filter: brightness(1.1); text-decoration: none; }
+    .spec-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; }
+    .spec-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 13.5px;
+    }
+    .spec-list li:last-child { border-bottom: none; padding-bottom: 0; }
+    .spec-list span:first-child { color: var(--muted); }
+    .spec-list span:last-child { text-align: right; font-weight: 500; }
+    .keys-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .key-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+    kbd {
+      display: inline-block;
+      min-width: 48px;
+      text-align: center;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #0d131c;
+      border: 1px solid rgba(242, 180, 60, 0.55);
+      color: var(--amber);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .strip-stack {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .dual-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    @media (max-width: 820px) {
+      .dual-grid { grid-template-columns: 1fr; }
+    }
+    figure {
+      margin: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #05070b;
+    }
+    figcaption {
+      padding: 11px 15px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    figcaption strong { color: var(--text); }
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+    .audit-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+    }
+    .audit-card h3 { margin: 0 0 6px; font-size: 14.5px; color: var(--text); }
+    .audit-card p { margin: 0; color: var(--muted); font-size: 13px; }
+    .refs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .ref-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+    }
+    .ref-card h3 { margin: 0 0 6px; font-size: 14.5px; color: var(--text); }
+    .ref-card p { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
+    .note-box {
+      margin-top: 14px;
+      padding: 12px 15px;
+      border-radius: 10px;
+      background: rgba(56, 198, 232, 0.08);
+      border: 1px solid rgba(56, 198, 232, 0.25);
+      font-size: 13px;
+      color: #c8e7f4;
+    }
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">AI SCIENTIST GAME LAB · UNREAL ENGINE 5.9 + BLENDER 4.5</p>
+      <h1>Exchange Quay 赛博朋克都市</h1>
+      <p class="intro">基于模块化 Blender 资产库与 Unreal Engine 5.9 C++ 实时构建的可步行可驾驶雨后白昼未来都市，完整复现原帖第三人称步行、跑车驾驶与换挡、上掀蝴蝶门劫车、行人巡逻语音对话、实时雷达小地图与速度表，并经过九轮实机录屏与原帖逐段并排审计达标。</p>
+    </div>
+    <div class="badges">
+      <span class="badge perf">实测 103.75 FPS · 1% Low 77.60 FPS</span>
+      <span class="badge">Unreal Engine 5.9 DX12 Lumen</span>
+      <span class="badge">50 模块化 FBX · 428 场景实例</span>
+      <span class="badge">Win64 Shipping 725 MB</span>
+    </div>
+  </header>
+
+  <section id="gameplay">
+    <h2>实机游玩录像与原帖对照</h2>
+    <div class="hero-grid">
+      <div class="card">
+        <div class="video-wrap" id="videoWrap">
+          <video id="mainVideo" controls playsinline preload="metadata" poster="media/ue5_cam1_drive.jpg">
+            <source src="media/cyberpunk_city_gameplay.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="video-bar">
+          <span id="videoCaption">当前播放：Unreal Engine 5.9 Win64 Shipping 实机录像，1080p 30fps，含引擎实时混音与完整 HUD</span>
+          <div class="btn-row">
+            <button type="button" class="btn primary" id="btnPlayOurs">实机录像</button>
+            <button type="button" class="btn" id="btnPlayCompare">原帖并排对照</button>
+            <a class="btn" id="btnDownload" href="media/cyberpunk_city_gameplay.mp4" download>下载当前视频</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 12px;font-size:15px;">工程与实测参数</h3>
+        <ul class="spec-list">
+          <li><span>引擎与渲染</span><span>Unreal Engine 5.9 · DX12 SM6 · Lumen · TSR</span></li>
+          <li><span>实测帧率</span><span>平均 103.75 FPS · 1% Low 77.60 FPS（9.64 ms）</span></li>
+          <li><span>建模与贴图</span><span>Blender 4.5.18 LTS · 42 张 2K PBR 与灯牌贴图</span></li>
+          <li><span>城市规模</span><span>14 栋建筑变体 · 8 套高架天桥 · 428 个实例</span></li>
+          <li><span>载具与角色</span><span>5 款骨骼跑车（四轮与蝴蝶门独立可动）· 7 角色</span></li>
+          <li><span>核心玩法</span><span>第三人称步行 · 四挡驾驶 · 拦车劫车 · 市民对话</span></li>
+          <li><span>音频与界面</span><span>15 轨 WAV 音效配乐与神经语音 · 实时 HUD</span></li>
+          <li><span>独立构建</span><span>Win64 Shipping 可执行包 725 MB · RTX 5070 Ti</span></li>
+        </ul>
+        <div class="note-box">
+          在线游玩说明：经核查，当前提交站服务器未部署公网 Pixel Streaming 网页串流服务，因此本页提供完整实机游玩视频、原帖并排对照视频与九轮审计图；Windows 独立运行包与 UE 5.9 可编辑工程已完整归档在 ROG 节点可供直接游玩与二次开发。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="controls">
+    <h2>实机操作键位</h2>
+    <div class="keys-grid">
+      <div class="key-item"><kbd>WASD</kbd><span>步行移动 / 驾驶加速与转向</span></div>
+      <div class="key-item"><kbd>Mouse</kbd><span>自由环视与抬头仰望摩天楼群</span></div>
+      <div class="key-item"><kbd>E</kbd><span>上车 / 掀蝴蝶门劫车 / 下车 / 与市民对话</span></div>
+      <div class="key-item"><kbd>RMB</kbd><span>战术举手拦停前方车流并惊动行人</span></div>
+      <div class="key-item"><kbd>Shift</kbd><span>步行冲刺奔跑</span></div>
+      <div class="key-item"><kbd>Space</kbd><span>跳跃 / 驾驶手刹漂移</span></div>
+      <div class="key-item"><kbd>M</kbd><span>切换左下角实时雷达小地图缩放</span></div>
+      <div class="key-item"><kbd>B / F9</kbd><span>背景音乐开关 / 一键触发四段演示</span></div>
+    </div>
+  </section>
+
+  <section id="audit">
+    <h2>实机画面与原帖逐段并排审计</h2>
+    <div class="strip-stack">
+      <figure>
+        <img src="media/compare_beat1_drive.jpg" alt="片段一：蓝车加速穿越 Exchange Quay 十字路口并排对照">
+        <figcaption><strong>片段一 · 十字路口驾车加速</strong>：左为原帖 0s–6s，右为 UE 5.9 Shipping 实机画面。展现雨后湿滑柏油与水洼镜面倒影、VIVARIUM 玻璃弧形天桥、对向双车道车流及右下角四挡速度表。</figcaption>
+      </figure>
+      <figure>
+        <img src="media/compare_beat2_walk.jpg" alt="片段二：斑马线第三人称步行与仰望高楼并排对照">
+        <figcaption><strong>片段二 · 斑马线步行与仰望摩天楼群</strong>：主角下车步入 50 限速斑马线，白蓝 V 纹战术夹克清晰可见；抬头可见 PHASE / PRISM / HOST / METRE 弧形玻璃幕墙大楼、斜撑钢架与高空巡航无人机。</figcaption>
+      </figure>
+      <figure>
+        <img src="media/compare_beat3_carjack.jpg" alt="片段三与四：拦停枪灰跑车并掀蝴蝶门劫车驶离并排对照">
+        <figcaption><strong>片段三与四 · 拦车、掀蝴蝶门劫车与换车疾驰</strong>：举手拦停对向枪灰跑车，靠近触发浮动 E 键交互标签与上掀蝴蝶门，弹出原司机并弹出底部英文神经语音字幕，随后坐入主驾飙升至 124 km/h 驶离。</figcaption>
+      </figure>
+    </div>
+
+    <div class="dual-grid">
+      <figure>
+        <img src="media/gameplay_contact_sheet.jpg" alt="UE 5.9 实机 36 秒全流程 12 帧接触表">
+        <figcaption><strong>36 秒全流程 12 帧实机接触表</strong>：单次连续录制覆盖蓝车起步加速、停车下车、步行对话、举手拦车、掀门劫车与枪灰跑车南向疾驰全链路。</figcaption>
+      </figure>
+      <figure>
+        <img src="media/blender_assets_sheet.jpg" alt="Blender 4.5 模块化城市资产库与跑车角色看图验收">
+        <figcaption><strong>Blender 4.5 模块化资产库预演</strong>：Cycles OptiX 看图验收，包含可复用摩天楼模块、透明叶卡红枫与棕榈、五款刚性骨骼跑车与七款连续人体角色。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="iterations">
+    <h2>九轮实机自审与关键修复摘要</h2>
+    <div class="audit-grid">
+      <div class="audit-card">
+        <h3>坐标轴与 OFPA 脏地图根治</h3>
+        <p>修复 UE 5.9 Python 旋转参数顺序导致的建筑前倾倒地，并在重建前物理清理 OFPA 外部 Actor 缓存，实现 428 实例 0 歪斜、0 挡道。</p>
+      </div>
+      <div class="audit-card">
+        <h3>骨骼材质与底盘碰撞校准</h3>
+        <p>为 133 个原生材质中所有车辆与角色材质启用 Skeletal Mesh 编译标志消除灰模，并抬高底盘扫掠盒 16 cm 配合法线过滤消除贴地卡滞。</p>
+      </div>
+      <div class="audit-card">
+        <h3>车流编排与劫车解刹闭环</h3>
+        <p>按南向、北向、东向拆分车流环路消除掉头穿行，同步拦停时机与蝴蝶门展开动画，并在上车接管时释放手刹实现 124 km/h 流畅驶离。</p>
+      </div>
+      <div class="audit-card">
+        <h3>纯净句柄录屏与 103 FPS 性能</h3>
+        <p>切换 Win64 Shipping 构建并采用 Win32 PrintWindow 自动裁边采集，杜绝系统弹窗与 DPI 留黑，在同步录屏下仍稳定跑出 103.75 FPS。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="references">
+    <h2>原帖与参考教程来源</h2>
+    <div class="refs-grid">
+      <div class="ref-card">
+        <h3>原帖主目标：赛博朋克城市演示</h3>
+        <p>rewind02 分享的 Blender + Unreal Engine 模块化都市构建工作流与 35 秒实机演示，原开发者为 Shikhar。</p>
+        <a href="https://x.com/rewind02/status/2134310694937907206" target="_blank" rel="noopener">查看 X 原帖 →</a>
+      </div>
+      <div class="ref-card">
+        <h3>Unreal Engine 完整制作课程</h3>
+        <p>rewind02 发布的 UE 5.8/5.9 工程接入、灰盒门控、蓝图与代码核查及实机逐项测试完整指南。</p>
+        <a href="https://x.com/rewind02/status/2107063404691132663" target="_blank" rel="noopener">查看完整课程 →</a>
+      </div>
+      <div class="ref-card">
+        <h3>参考图驱动游戏开发案例</h3>
+        <p>chazm_ball 的六步实操教程：参考图驱动、灰模逐区迭代、动画衔接、真实音效配音与 UI 对齐方法。</p>
+        <a href="https://x.com/chazm_ball/status/2134099668636160373" target="_blank" rel="noopener">查看案例教程 →</a>
+      </div>
+      <div class="ref-card">
+        <h3>开源游戏开发工具库清单</h3>
+        <p>Yarad_ai 整理的 20 个高星开源 3D 绑定、动画、程序化城建、车辆物理与录屏工具仓库。</p>
+        <a href="https://x.com/Yarad_ai/status/2134303837624189034" target="_blank" rel="noopener">查看工具库原帖 →</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>AI Scientist 2.0 · Exchange Quay Cyberpunk City Reproduction</span>
+    <span>可编辑 UE 5.9 工程、Win64 Shipping 独立包、完整实机视频与游戏开发经验库均已同步归档</span>
+  </footer>
+</main>
+<script>
+  const vid = document.getElementById('mainVideo');
+  const wrap = document.getElementById('videoWrap');
+  const cap = document.getElementById('videoCaption');
+  const btnOurs = document.getElementById('btnPlayOurs');
+  const btnCmp = document.getElementById('btnPlayCompare');
+  const btnDl = document.getElementById('btnDownload');
+
+  function switchSrc(src, poster, text, isWide, activeBtn, otherBtn) {
+    wrap.classList.toggle('wide-compare', isWide);
+    vid.poster = poster;
+    vid.src = src;
+    btnDl.href = src;
+    vid.load();
+    vid.play().catch(() => {});
+    cap.textContent = text;
+    activeBtn.classList.add('primary');
+    otherBtn.classList.remove('primary');
+  }
+
+  btnOurs.addEventListener('click', () => switchSrc(
+    'media/cyberpunk_city_gameplay.mp4',
+    'media/ue5_cam1_drive.jpg',
+    '当前播放：Unreal Engine 5.9 Win64 Shipping 实机录像，1080p 30fps，含引擎实时混音与完整 HUD',
+    false, btnOurs, btnCmp
+  ));
+  btnCmp.addEventListener('click', () => switchSrc(
+    'media/cyberpunk_city_sidebyside.mp4',
+    'media/compare_beat1_drive.jpg',
+    '当前播放：原帖（左）与 UE 5.9 实机（右）逐段并排对照视频，1920×590 全幅无裁切',
+    true, btnCmp, btnOurs
+  ));
+</script>
+</body>
+</html>
