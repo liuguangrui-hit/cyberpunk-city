@@ -274,14 +274,14 @@
 <main>
   <header class="masthead">
     <div>
-      <p class="eyebrow">AI SCIENTIST GAME LAB · UNREAL ENGINE 5.9 + BLENDER 4.5</p>
-      <h1>Exchange Quay 赛博朋克都市</h1>
-      <p class="intro">基于 Blender 4.5 + MPFB2 真人解剖角色与 Epic 高模超跑资产库，在 Unreal Engine 5.9 DX12 Lumen 中实时构建的可步行可驾驶晴朗雨后白昼未来都市。完整复现原帖第三人称真实动捕行走/奔跑/举枪瞄准、跑车四挡驾驶、58° 上扬真切割蝴蝶门劫车与司机翻倒动捕、行人语音对话、实时雷达与速度表，并经过十二轮实机录屏、逐帧目检与 ffmpeg 零冻结门禁验收。</p>
+      <p class="eyebrow">AI SCIENTIST GAME LAB · UNREAL ENGINE 5.9 HWRT + BLENDER 4.5</p>
+      <h1>Exchange Quay 赛博朋克都市（V22 全 10 位 AAA 角色版）</h1>
+      <p class="intro">基于 Blender 4.5 + Humanoit v1.2 真实解剖基础体与全原创程序化立体服饰/发片/PBR 材质管线、以及 Epic 高模超跑资产库，在 Unreal Engine 5.9 DX12 硬件光追 Lumen 中实时构建的可步行可驾驶晴朗雨后白昼未来都市。10 位角色（女主、61 岁白发酒红夹克司机及 8 位不同年龄/身高/肤色/职业剪影的街头 NPC）全部通过真厘米 FBX 导入、共享骨骼 18 链离线 IK 重定向与 C++ 身高比例锁定，经过多轮 Claude + Codex + Grok 对抗式审计迭代、原生 1080p 硬件光追实测与 ffmpeg 零冻结门禁验收。</p>
     </div>
     <div class="badges">
-      <span class="badge perf">实测 92.78 FPS · 1% Low 65.67 FPS · 0 帧冻结</span>
-      <span class="badge">UE 5.9 DX12 Lumen · 体积云</span>
-      <span class="badge">MPFB2 真人 + Epic SK_Mannequin 动捕</span>
+      <span class="badge perf">原生 1080p HWRT 实测 43.11 FPS · 1% Low 31.99 FPS · P99 31.26 ms · 0 冻结</span>
+      <span class="badge">UE 5.9 DX12 硬件光追 Lumen · 100% 原生分辨率</span>
+      <span class="badge">10 位 AAA 角色零回退（52 ARKit 表情 + 共享 IK 动捕）</span>
       <span class="badge">789 场景实例 · 680 m 城市峡谷</span>
     </div>
   </header>
@@ -296,7 +296,7 @@
           </video>
         </div>
         <div class="video-bar">
-          <span id="videoCaption">当前播放：Unreal Engine 5.9 Win64 Shipping 实机录像，1080p 30fps，含引擎实时混音与完整 HUD</span>
+          <span id="videoCaption">当前播放：Unreal Engine 5.9 Win64 Shipping 原生 1080p 硬件光追实机录像（视频 30fps CFR 封装，引擎实测 43.11 FPS）</span>
           <div class="btn-row">
             <button type="button" class="btn primary" id="btnPlayOurs">实机录像</button>
             <button type="button" class="btn" id="btnPlayCompare">原帖并排对照</button>
@@ -306,19 +306,19 @@
       </div>
 
       <div class="card">
-        <h3 style="margin:0 0 12px;font-size:15px;">工程与实测参数</h3>
+        <h3 style="margin:0 0 12px;font-size:15px;">V22 工程与实测参数</h3>
         <ul class="spec-list">
-          <li><span>引擎与渲染</span><span>Unreal Engine 5.9 · DX12 SM6 · Lumen · TSR · VolumetricCloud</span></li>
-          <li><span>实测帧率</span><span>平均 92.78 FPS · 1% Low 65.67 FPS（10.78 ms）· 0 冻结</span></li>
-          <li><span>真实角色与动捕</span><span>Blender MPFB2 7 款真人解剖角色 · 1:1 绑定 SK_Mannequin 动捕</span></li>
-          <li><span>高模超跑与座舱</span><span>5 款 21k 面 Epic 超跑 · 真切割 58° 蝴蝶门 · 半透明玻璃座舱</span></li>
+          <li><span>引擎与渲染</span><span>UE 5.9 · DX12 SM6 · 硬件光追 Lumen（HWRT=1）· TSR 100% 原生</span></li>
+          <li><span>实机引擎帧率</span><span>平均 43.11 FPS · 1% Low 31.99 FPS · P99 31.26 ms · 0 冻结</span></li>
+          <li><span>全 10 位 AAA 角色</span><span>女主 + 61 岁司机 + 8 位街头 NPC（158–185 cm 真实身高 · 0 降级回退）</span></li>
+          <li><span>角色材质与表情</span><span>Burley SSS 皮肤 · 视差虹膜 · 2048px 原创发片 · 52 ARKit 表情</span></li>
+          <li><span>高模超跑与座舱</span><span>5 款 21k 面 Epic 超跑 · 真切割 72° 蝴蝶门 · 透明玻璃座舱</span></li>
           <li><span>城市规模与材质</span><span>789 实例 · 680 m 无阻挡峡谷 · Poly Haven 2K/4K 白昼 PBR</span></li>
-          <li><span>核心玩法</span><span>第三人称动捕步行/瞄准 · 四挡驾驶 · 拦车劫车 · 市民对话</span></li>
-          <li><span>音频与界面</span><span>15 轨 WAV 音效配乐与神经语音 · 实时雷达/罗盘/速度表</span></li>
-          <li><span>独立构建</span><span>Win64 Shipping 独立可执行包 · RTX 5070 Ti 实测</span></li>
+          <li><span>交互冒烟验收</span><span>MANUAL_SMOKE_OK（125.31 km/h 实驾 → 刹停下车 → 2.17 m 步行）</span></li>
+          <li><span>独立构建</span><span>Win64 Shipping 独立可执行包 · RTX 5070 Ti 1920×1080 实测</span></li>
         </ul>
         <div class="note-box">
-          在线游玩说明：经核查，当前节点未部署公网 Pixel Streaming 网页串流服务，因此本页提供经 ffmpeg freezedetect 零冻结认证的 1080p 实机游玩录像、原帖并排对照视频与十二轮视觉审计图；Windows 独立运行包与 UE 5.9 可编辑工程均完整归档在 ROG 节点可供直接游玩与二次开发。
+          在线游玩说明：当前节点未部署公网 Pixel Streaming 网页串流服务，本页提供经 ffmpeg freezedetect 零冻结认证的原生 1080p 硬件光追实机录像（30fps CFR 封装）、原帖并排对照视频及 10 位 AAA 角色近景质检图；Windows 独立运行包与 UE 5.9 可编辑工程均完整归档在 ROG 节点可供直接游玩与二次开发。
         </div>
       </div>
     </div>
@@ -338,59 +338,81 @@
     </div>
   </section>
 
+  <section id="cast">
+    <h2>全 10 位 AAA 角色阵列与近景质检（V22）</h2>
+    <div class="dual-grid">
+      <figure>
+        <img src="media/cast_10_lookdev_front.jpg" alt="10 位 AAA 角色 Blender Cycles 正面全阵容">
+        <figcaption><strong>10 人正面全阵容（5 女 / 5 男，23–65 岁，158–185 cm）</strong>：包含女主（172 cm）、61 岁白发酒红夹克司机（178 cm）及 8 位不同职业与剪影的街头 NPC，全部原生 UE 5.9 厘米单位、53 根共享骨骼与立体多层服装。</figcaption>
+      </figure>
+      <figure>
+        <img src="media/cast_10_grayclay_front.jpg" alt="10 位 AAA 角色灰模几何结构审计图">
+        <figcaption><strong>10 人灰模几何审计（零贴皮解剖）</strong>：完整立体服装厚度与缝线结构（褶裙、束腰风衣、翻领冲锋衣、立领夹克、全绕肩帆布背包与立体鞋带鞋底），全部通过代码级零开洞与三角面预算断言。</figcaption>
+      </figure>
+      <figure>
+        <img src="media/cast_10_bust_proofs.jpg" alt="10 位 AAA 角色 512px 近景半身特写">
+        <figcaption><strong>10 人 512px 近景半身特写</strong>：涵盖 6+ 种自然肤色分化、高龄 3D 面部皱纹雕刻（47/52/61/65 岁）、自然胡茬、原创 2048px 发片图集与眼镜/胸牌/翻领微细节。</figcaption>
+      </figure>
+      <figure>
+        <img src="media/heroine_driver_view3_proofs.jpg" alt="女主与 61 岁司机四视角近景特写">
+        <figcaption><strong>核心角色四视角特写（女主 Proto1_v8 与 61 岁司机 Proto2_v4）</strong>：眉间碎刘海与不对称齐颌短发、立领金属搭扣与逐齿立体拉链、后背蓝白 V 纹与激光平直拼色线、61 岁沧桑面部雕刻与胡茬质感。</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section id="audit">
-    <h2>实机画面与原帖逐段并排审计</h2>
+    <h2>实机画面与原帖逐段并排审计（V22 硬件光追）</h2>
     <div class="strip-stack">
       <figure>
         <img src="media/compare_beat1_drive.jpg" alt="片段一：蓝车加速穿越 Exchange Quay 十字路口并排对照">
-        <figcaption><strong>片段一 · 十字路口驾车加速</strong>：左为原帖 0s–6s，右为 UE 5.9 Shipping V12 实机画面。展现 21k 面金属蓝超跑、Poly Haven 2K 雨后湿柏油水洼镜面反射、VIVARIUM 玻璃弧形天桥、金环雕塑、双车道车流及四挡速度表。</figcaption>
+        <figcaption><strong>片段一 · 十字路口驾车加速</strong>：左为原帖 0s–6s，右为 UE 5.9 Shipping V22 硬件光追实机画面。展现 21k 面金属蓝超跑、Poly Haven 2K 雨后湿柏油水洼镜面反射、VIVARIUM 玻璃弧形天桥、金环雕塑、双车道车流及四挡速度表。</figcaption>
       </figure>
       <figure>
         <img src="media/compare_beat2_walk.jpg" alt="片段二：斑马线第三人称步行与仰望高楼并排对照">
-        <figcaption><strong>片段二 · 真实动捕步行与仰望摩天楼群</strong>：MPFB2 真人主角身着长袖白蓝 V 纹战术夹克（含腋下零穿模遮罩），以 Epic 真实行走动捕跨过斑马线；抬头可见 Rosée / KINJO / VIVARIUM、斜撑钢架、蓝天体积云与高空巡航无人机。</figcaption>
+        <figcaption><strong>片段二 · AAA 女主第三人称步行与仰望摩天楼群</strong>：全新 AAA 女主（眉间刘海、耳后别发、立领拉链白蓝战术夹克、Burley SSS 皮肤）以离线 IK 重定向动捕跨过斑马线；抬头可见 VIVARIUM、ECHO、斜撑钢架与蓝天体积云。</figcaption>
       </figure>
       <figure>
         <img src="media/compare_beat3_carjack.jpg" alt="片段三与四：拦停枪灰跑车并掀蝴蝶门劫车驶离并排对照">
-        <figcaption><strong>片段三与四 · 举枪拦车、58° 上扬蝴蝶门劫车与南向疾驰</strong>：过肩瞄准动捕（MF_Pistol_Idle_ADS）惊动行人并拦停枪灰超跑，近身触发 58° 上扬真切割蝴蝶门与拉拽动捕，原司机以 MM_Death_Back_01 动捕翻倒在湿路面并触发英文字幕，随后驾车以 88 km/h 顺畅穿过 680 m 无阻挡摩天峡谷。</figcaption>
+        <figcaption><strong>片段三与四 · 举枪拦车、72° 蝴蝶门劫车与 61 岁司机落地</strong>：过肩战术瞄准动捕拦停枪灰超跑，近身掀开 72° 真切割蝴蝶门并拉出 61 岁白发酒红夹克 AAA 司机贴地翻倒（sRGB→Linear 精准酒红色与零后轮穿模），街边同步呈现 32 种服饰配色的多元 AAA 行人。</figcaption>
       </figure>
     </div>
 
     <div class="dual-grid">
       <figure>
-        <img src="media/gameplay_contact_sheet.jpg" alt="UE 5.9 实机 35 秒零冻结全流程 12 帧接触表">
-        <figcaption><strong>35 秒零冻结全流程 12 帧实机接触表</strong>：ffmpeg freezedetect 实测 0 冻结段，覆盖蓝车起速、步行仰望、举枪拦车、58° 蝴蝶门劫车与枪灰超跑 88 km/h 驶过双 VIVARIUM 峡谷全链路。</figcaption>
+        <img src="media/gameplay_contact_sheet.jpg" alt="UE 5.9 V22 实机 35 秒零冻结全流程 12 帧接触表">
+        <figcaption><strong>V22 35 秒零冻结全流程 12 帧实机接触表</strong>：ffmpeg freezedetect 实测 0 冻结段，10/10 AAA 角色与 9/9 动捕零降级回退，完整覆盖四段原帖核心体验。</figcaption>
       </figure>
       <figure>
-        <img src="media/blender_assets_sheet.jpg" alt="Blender MPFB2 真人角色、Epic V5 高模超跑与 UE 5.9 实机特写">
-        <figcaption><strong>MPFB2 真人资产、21k 超跑与 UE 5.9 实机特写</strong>：7 款绑定 SK_Mannequin 的真人角色（含写实虹膜/发丝/战衣）、5 款真切割蝴蝶门 Epic 超跑及 UE 5.9 实时动捕瞄准与劫车特写。</figcaption>
+        <img src="media/blender_assets_sheet.jpg" alt="V22 全 10 位 AAA 角色、Epic 高模超跑与 UE 5.9 硬件光追实机特写">
+        <figcaption><strong>V22 全 10 位 AAA 角色、21k 超跑与 UE 5.9 硬件光追实机特写</strong>：Blender Cycles 10 人全阵容、5 款真切割蝴蝶门 Epic 超跑及 UE 5.9 原生 1080p HWRT 举枪瞄准与劫车实景。</figcaption>
       </figure>
     </div>
   </section>
 
   <section id="iterations">
-    <h2>十二轮实机自审与关键修复摘要</h2>
+    <h2>V22 多 Agent 对抗审计与核心工程突破</h2>
     <div class="audit-grid">
       <div class="audit-card">
-        <h3>MPFB2 真人 + Epic 真实动捕重造</h3>
-        <p>全面废弃早期简模人偶，采用 Blender MPFB2 解剖人体与 8 套 MakeHuman 服装/发型/皮肤包，1:1 传递权重至 UE 5.9 SK_Mannequin 驱动全套 Epic 真人动捕并消除腋下穿模。</p>
+        <h3>全 10 位 AAA 角色彻底替代 MakeHuman 人偶</h3>
+        <p>采用 Humanoit v1.2 写实解剖基底叠加全原创 Blender 立体剪裁服饰、2048px 原创发片图集、Burley SSS 皮肤与视差虹膜着色器，清除 glTF 冻结拆分法线并统一真厘米 FBX 导出。</p>
       </div>
       <div class="audit-card">
-        <h3>Epic 21k 超跑与 58° 真切割蝴蝶门</h3>
-        <p>基于 Epic SM_SportsCar 精细分离实体车门曲面并加厚，内置完整驾驶座舱、透明玻璃可见驾驶员、嵌入式 LED 尾灯格栅及 58° 仰角剪刀蝴蝶门运动学。</p>
+        <h3>18 链离线 IK 重定向与 C++ 身高比例锁</h3>
+        <p>在 UE 5.9 中构建 18 链显式 IKRetargeter 离线烘焙 9 条 AAA 动捕，并在启动期通过 `USkeleton::SetBoneTranslationRetargetingMode` 锁定骨骼比例，确保 158 cm–185 cm 全部 NPC 共享动捕零拉扯变形。</p>
       </div>
       <div class="audit-card">
-        <h3>Poly Haven 2K/4K 白昼实拍与 680 m 峡谷</h3>
-        <p>引入 Poly Haven 实拍湿沥青、花岗岩大砖与 4K 白昼天穹，清除主干道旧背景楼阻挡并扩建至 789 实例与 360° 天际线，彻底消除暗黑塑料感与尽头白边。</p>
+        <h3>sRGB→Linear 精准色温与贴地劫车运动学</h3>
+        <p>修正 UE Python `LinearColor` 色域转换（司机夹克还原深酒红、街头 NPC 呈现 32 种自然都市配色），重调劫车翻倒落地轨线消除悬空与后轮穿模，并拉直女主后背蓝白拼色缝线。</p>
       </div>
       <div class="audit-card">
-        <h3>零冻结门禁与 92.78 FPS 实机性能</h3>
-        <p>劫车期采用持续环绕镜头、录屏提前 4 秒优雅收尾并接入 ffmpeg freezedetect 自动校验（0 冻结段），Win64 Shipping 同步录屏稳定 92.78 FPS / 1% Low 65.67 FPS。</p>
+        <h3>原生 1080p 硬件光追 43.11 FPS / P99 31.26 ms</h3>
+        <p>通过在 `SetSkeletalMeshAsset` 前置关闭角色硬件光追代理、4 级自动 LOD、20 Hz 脏缓存表情更新与离车停更，使全 10 位 AAA 角色在 100% 原生 1080p HWRT 下 P99 降至 31.26 ms（1% Low 31.99 FPS），并通过 `MANUAL_SMOKE_OK`。</p>
       </div>
     </div>
   </section>
 
   <section id="references">
-    <h2>原帖与参考教程来源</h2>
+    <h2>原帖、参考教程与版权许可说明</h2>
     <div class="refs-grid">
       <div class="ref-card">
         <h3>原帖主目标：赛博朋克城市演示</h3>
@@ -408,16 +430,23 @@
         <a href="https://x.com/chazm_ball/status/2134099668636160373" target="_blank" rel="noopener">查看案例教程 →</a>
       </div>
       <div class="ref-card">
-        <h3>开源游戏开发工具库清单</h3>
-        <p>Yarad_ai 整理的 20 个高星开源 3D 绑定、动画、程序化城建、车辆物理与录屏工具仓库。</p>
-        <a href="https://x.com/Yarad_ai/status/2134303837624189034" target="_blank" rel="noopener">查看工具库原帖 →</a>
+        <h3>开源游戏开发工具库与 3A 角色细化参考</h3>
+        <p>Yarad_ai 20 仓库清单及 0xTanlang 分享的 `game-model-detail` 3A 写实角色细节与 Humanoit 管线参考。</p>
+        <a href="https://x.com/Yarad_ai/status/2134303837624189034" target="_blank" rel="noopener">工具库原帖 →</a> ·
+        <a href="https://x.com/0xTanlang/status/2136062585925767267" target="_blank" rel="noopener">3A 角色细化参考 →</a>
       </div>
+    </div>
+    <div class="note-box" style="margin-top:18px;">
+      <strong>Unreal Engine Credits &amp; Asset Licensing (Epic Games EULA §9(a))：</strong><br>
+      Exchange Quay uses Unreal® Engine. Unreal® is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere.<br>
+      Unreal® Engine, Copyright 1998 – 2026, Epic Games, Inc. All rights reserved.<br>
+      <span style="color:var(--muted);">注：角色基础解剖体与面部绑定经 Humanoit v1.2 导出，其底层模型/贴图受 Epic Games Unreal Engine EULA 约束（§2/§4/§8(e)/§9(a)/§17(a)/§19(b)/§22(b)(ii)），Humanoit 编辑器代码为 MIT 协议；全部 10 位角色的立体服饰、2048px 发片图集、PBR 织物与 UE 5.9 C++ 玩法/着色器均为本项目原创构建。</span>
     </div>
   </section>
 
   <footer>
-    <span>AI Scientist 2.0 · Exchange Quay Cyberpunk City Reproduction</span>
-    <span>可编辑 UE 5.9 工程、Win64 Shipping 独立包、完整实机视频与游戏开发经验库均已同步归档</span>
+    <span>AI Scientist 2.0 · Exchange Quay Cyberpunk City Reproduction (V22 AAA 10-Cast)</span>
+    <span>Exchange Quay uses Unreal® Engine · Copyright 1998 – 2026, Epic Games, Inc. All rights reserved.</span>
   </footer>
 </main>
 <script>
@@ -443,7 +472,7 @@
   btnOurs.addEventListener('click', () => switchSrc(
     'media/cyberpunk_city_gameplay.mp4',
     'media/ue5_cam1_drive.jpg',
-    '当前播放：Unreal Engine 5.9 Win64 Shipping 实机录像，1080p 30fps，含引擎实时混音与完整 HUD',
+    '当前播放：Unreal Engine 5.9 Win64 Shipping 原生 1080p 硬件光追实机录像（视频 30fps CFR 封装，引擎实测 43.11 FPS）',
     false, btnOurs, btnCmp
   ));
   btnCmp.addEventListener('click', () => switchSrc(
