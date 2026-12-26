@@ -1844,7 +1844,7 @@ document.getElementById('btnCheckCloud').addEventListener('click', checkCloudNod
 document.getElementById('btnStartCloud').addEventListener('click', async () => {
   const base = cloudUrlInput.value.trim().replace(/\/$/, '');
   if (!base) return;
-  const streamUrl = `${base}/stream/?AutoPlayVideo=true&HoveringMouse=false`;
+  const streamUrl = `${base}/stream/?AutoConnect=true&AutoPlayVideo=true&StartVideoMuted=true&HoveringMouse=false`;
   btnOpenCloudTab.href = streamUrl;
   btnOpenCloudTab.style.display = 'inline-flex';
   cloudStatusText.textContent = '🚀 正在唤醒 ROG RTX 5070 Ti 离屏启动 UE 5.9 原版（首次约 15–35 秒，请稍候）…';
