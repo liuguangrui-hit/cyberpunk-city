@@ -144,6 +144,18 @@
       font-variant-numeric: tabular-nums; min-width: 54px; text-align: right;
     }
     #speedUnit { font-size: 10px; color: var(--muted); letter-spacing: 0.12em; text-align: right; }
+    #speedBarTrack { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,0.08); border-radius: 0 0 10px 10px; overflow: hidden; }
+    #speedBarFill { height: 100%; width: 0%; background: var(--amber); transition: width 0.08s linear, background 0.15s ease; }
+
+    /* Action Toast */
+    #actionToast {
+      position: fixed; left: 50%; top: 54px; transform: translateX(-50%);
+      z-index: 28; pointer-events: none; display: none;
+      padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      letter-spacing: 0.05em; color: #eef8ff;
+      background: rgba(8, 14, 22, 0.84); border: 1px solid rgba(56, 212, 245, 0.65);
+      box-shadow: 0 6px 22px rgba(0,0,0,0.45);
+    }
 
     /* Floating Interact Prompt */
     #interactPrompt {
@@ -158,17 +170,20 @@
       background: var(--amber); color: #10151d; font-weight: 800; font-size: 12px;
     }
 
-    /* Aim Reticle */
+    /* Dynamic Tactical Aim Reticle */
     #reticle {
       position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
-      width: 18px; height: 18px; pointer-events: none; z-index: 22; display: none;
+      width: 28px; height: 28px; pointer-events: none; z-index: 22; display: none;
+      transition: transform 0.06s ease-out;
     }
-    #reticle::before, #reticle::after {
-      content: ""; position: absolute; background: rgba(56, 198, 232, 0.92);
-      box-shadow: 0 0 6px rgba(56, 198, 232, 0.8);
-    }
-    #reticle::before { left: 8px; top: 0; width: 2px; height: 18px; }
-    #reticle::after { top: 8px; left: 0; height: 2px; width: 18px; }
+    #reticle .rt { position: absolute; background: rgba(68, 228, 255, 0.94); box-shadow: 0 0 8px rgba(56, 212, 245, 0.85); }
+    #reticle.locked .rt { background: #ffb838; box-shadow: 0 0 10px rgba(255, 184, 56, 0.9); }
+    #reticle .rt-t { left: 13px; top: 0; width: 2px; height: 8px; }
+    #reticle .rt-b { left: 13px; bottom: 0; width: 2px; height: 8px; }
+    #reticle .rt-l { top: 13px; left: 0; height: 2px; width: 8px; }
+    #reticle .rt-r { top: 13px; right: 0; height: 2px; width: 8px; }
+    #reticle .rt-c { left: 13px; top: 13px; width: 2px; height: 2px; }
+    #reticle .rt-hint { position: absolute; left: 50%; top: 32px; transform: translateX(-50%); font-size: 10px; font-weight: 700; color: rgba(210,238,255,0.82); white-space: nowrap; text-shadow: 0 1px 4px #000; }
 
     /* Subtitles */
     #subtitleBox {
@@ -294,9 +309,11 @@
     <div id="speedNum">0</div>
     <div id="speedUnit">KM/H</div>
   </div>
+  <div id="speedBarTrack"><div id="speedBarFill"></div></div>
 </div>
 
-<div id="reticle"></div>
+<div id="actionToast"></div>
+<div id="reticle"><span class="rt rt-t"></span><span class="rt rt-b"></span><span class="rt rt-l"></span><span class="rt rt-r"></span><span class="rt rt-c"></span><span class="rt-hint">左键开枪</span></div>
 <div id="interactPrompt"><kbd>E</kbd><span id="interactText">ENTER</span></div>
 <div id="subtitleBox"><div id="subSpeaker">CIVILIAN [en]</div><div id="subText"></div></div>
 
@@ -304,12 +321,12 @@
   <h4>实机操作指南（点击画面锁定视角）</h4>
   <div class="hk-row"><span>移动 / 驾驶</span><kbd>W A S D</kbd></div>
   <div class="hk-row"><span>环视 / 仰望高楼</span><kbd>鼠标移动</kbd></div>
-  <div class="hk-row"><span>上下车 / 劫车 / 对话</span><kbd>E</kbd></div>
-  <div class="hk-row"><span>举枪拦停来车</span><kbd>右键 / Q</kbd></div>
+  <div class="hk-row"><span>上下车 / 劫车 / NPC对话</span><kbd>E</kbd></div>
+  <div class="hk-row"><span>举枪瞄准 / 实弹射击</span><kbd>右键(Q) / 左键</kbd></div>
+  <div class="hk-row"><span>冲刺奔跑 / 氮气加速</span><kbd>Shift</kbd></div>
   <div class="hk-row"><span>跳跃 / 手刹漂移</span><kbd>Space</kbd></div>
-  <div class="hk-row"><span>冲刺奔跑</span><kbd>Shift</kbd></div>
-  <div class="hk-row"><span>雷达缩放 / 音乐 / 演示</span><kbd>M / B / F9</kbd></div>
-  <div class="hk-row"><span>释放鼠标 / 开关帮助</span><kbd>Esc / H</kbd></div>
+  <div class="hk-row"><span>鸣笛 / 车灯 / 切换视角</span><kbd>F / L / V</kbd></div>
+  <div class="hk-row"><span>雷达 / 音乐 / 演示 / 帮助</span><kbd>M / B / F9 / H</kbd></div>
 </div>
 
 <!-- Touch Controls -->
@@ -370,45 +387,48 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 // =============================================================================
 const canvas = document.getElementById('gameCanvas');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.04;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9ab4cc);
-scene.fog = new THREE.FogExp2(0x9eb4c9, 0.0028);
+scene.background = new THREE.Color(0x6e89a6);
+scene.fog = new THREE.FogExp2(0x7c95ae, 0.0019);
 
 const camera = new THREE.PerspectiveCamera(78, window.innerWidth / window.innerHeight, 0.15, 520);
 
-// Procedural bright overcast-sunlit cyberpunk sky dome + PMREM reflections for wet asphalt & metallic paint!
+// High-contrast overcast-sunlit cyberpunk sky dome + rich PMREM reflections for rain puddles & ClearCoat cars!
 function createSkyAndEnv() {
   const skyCanvas = document.createElement('canvas');
-  skyCanvas.width = 512; skyCanvas.height = 256;
+  skyCanvas.width = 1024; skyCanvas.height = 512;
   const ctx = skyCanvas.getContext('2d');
-  const grad = ctx.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0.0, '#4f7eb2');
-  grad.addColorStop(0.32, '#8eb2d4');
-  grad.addColorStop(0.52, '#d5e2ee');
-  grad.addColorStop(0.56, '#7b8a99');
-  grad.addColorStop(0.76, '#394554');
-  grad.addColorStop(1.0, '#1c2430');
+  const grad = ctx.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0.0, '#1e4274');
+  grad.addColorStop(0.28, '#4e7eb2');
+  grad.addColorStop(0.47, '#c9ddf0');
+  grad.addColorStop(0.51, '#fff3dc');
+  grad.addColorStop(0.55, '#3b4a5c');
+  grad.addColorStop(0.74, '#1b222d');
+  grad.addColorStop(1.0, '#090d14');
   ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 512, 256);
-  // Crisp bright clouds + subtle city skyline reflection bands
-  ctx.fillStyle = 'rgba(255,255,255,0.42)';
-  for (let i = 0; i < 36; i++) {
-    const cx = (i * 73) % 512;
-    const cy = 28 + ((i * 29) % 72);
+  ctx.fillRect(0, 0, 1024, 512);
+  // Crisp sunlit cloud breaks + warm/cyan urban neon reflection bands along horizon
+  ctx.fillStyle = 'rgba(255,250,242,0.55)';
+  for (let i = 0; i < 42; i++) {
+    const cx = (i * 113) % 1024;
+    const cy = 42 + ((i * 37) % 165);
     ctx.beginPath();
-    ctx.ellipse(cx, cy, 42 + (i % 4) * 18, 8 + (i % 3) * 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy, 70 + (i % 4) * 32, 12 + (i % 3) * 8, 0, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.fillStyle = 'rgba(56, 198, 232, 0.18)';
-  ctx.fillRect(0, 126, 512, 8);
+  ctx.fillStyle = 'rgba(56, 212, 245, 0.28)';
+  ctx.fillRect(0, 256, 1024, 14);
+  ctx.fillStyle = 'rgba(255, 168, 72, 0.22)';
+  ctx.fillRect(0, 270, 1024, 12);
   const skyTex = new THREE.CanvasTexture(skyCanvas);
   skyTex.mapping = THREE.EquirectangularReflectionMapping;
   skyTex.colorSpace = THREE.SRGBColorSpace;
@@ -421,47 +441,79 @@ function createSkyAndEnv() {
 }
 createSkyAndEnv();
 
-// Sun + Skylight Hemisphere
-const hemiLight = new THREE.HemisphereLight(0xdceaff, 0x3b4858, 1.35);
+// Calibrated Dramatic Daylight-After-Rain Sun + Cool Skylight Fill (no washed-out grey shadows!)
+const hemiLight = new THREE.HemisphereLight(0xb8d4f4, 0x161f2b, 0.92);
 scene.add(hemiLight);
 
-const sunLight = new THREE.DirectionalLight(0xfff5e6, 2.35);
-sunLight.position.set(42, 78, 28);
+const sunLight = new THREE.DirectionalLight(0xffeed6, 2.75);
+sunLight.position.set(38, 56, 26);
 sunLight.castShadow = true;
-sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.mapSize.set(1024, 1024);
 sunLight.shadow.camera.near = 10;
-sunLight.shadow.camera.far = 200;
-const d = 52;
+sunLight.shadow.camera.far = 170;
+const d = 42;
 sunLight.shadow.camera.left = -d; sunLight.shadow.camera.right = d;
 sunLight.shadow.camera.top = d; sunLight.shadow.camera.bottom = -d;
-sunLight.shadow.bias = -0.0005;
+sunLight.shadow.bias = -0.0007;
 scene.add(sunLight);
 scene.add(sunLight.target);
 
-// Procedural wet-asphalt puddle roughness texture
-function makeWetRoughnessMap() {
-  const c = document.createElement('canvas');
-  c.width = 256; c.height = 256;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#5a5a5a';
-  ctx.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 55; i++) {
-    const x = (i * 53) % 256;
-    const y = (i * 97) % 256;
-    const r = 18 + (i % 5) * 14;
-    const g = ctx.createRadialGradient(x, y, 2, x, y, r);
-    g.addColorStop(0, '#101010');
-    g.addColorStop(0.65, '#262626');
-    g.addColorStop(1, 'rgba(90,90,90,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+// High-contrast 512px Wet-Asphalt Rain Puddle Roughness + Micro-Gravel Bump Textures!
+function makeWetAsphaltMaps() {
+  const rCanvas = document.createElement('canvas');
+  rCanvas.width = 512; rCanvas.height = 512;
+  const rctx = rCanvas.getContext('2d');
+  // Matte coarse dry/damp tarmac base (#b4b4b4 -> Roughness ~0.70)
+  rctx.fillStyle = '#b4b4b4';
+  rctx.fillRect(0, 0, 512, 512);
+  // Micro gravel grain noise
+  for (let i = 0; i < 6500; i++) {
+    const gx = (i * 97 + (i % 13) * 19) % 512;
+    const gy = (i * 53 + (i % 17) * 23) % 512;
+    const v = 145 + (i % 70);
+    rctx.fillStyle = `rgb(${v},${v},${v})`;
+    rctx.fillRect(gx, gy, 2, 2);
   }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3, 3);
-  return tex;
+  // Sharp mirror rainwater puddles (#080808 -> Roughness ~0.03)
+  for (let i = 0; i < 42; i++) {
+    const x = (i * 119 + 41) % 512;
+    const y = (i * 197 + 23) % 512;
+    const rx = 26 + (i % 5) * 18;
+    const ry = 42 + (i % 4) * 24;
+    const g = rctx.createRadialGradient(x, y, 6, x, y, Math.max(rx, ry));
+    g.addColorStop(0.0, '#070707');
+    g.addColorStop(0.62, '#111111');
+    g.addColorStop(0.84, '#444444');
+    g.addColorStop(1.0, 'rgba(180,180,180,0)');
+    rctx.save();
+    rctx.translate(x, y);
+    rctx.scale(1, ry / rx);
+    rctx.fillStyle = g;
+    rctx.beginPath(); rctx.arc(0, 0, rx, 0, Math.PI * 2); rctx.fill();
+    rctx.restore();
+  }
+  const roughTex = new THREE.CanvasTexture(rCanvas);
+  roughTex.wrapS = roughTex.wrapT = THREE.RepeatWrapping;
+  roughTex.repeat.set(4, 4);
+
+  const bCanvas = document.createElement('canvas');
+  bCanvas.width = 256; bCanvas.height = 256;
+  const bctx = bCanvas.getContext('2d');
+  bctx.fillStyle = '#808080';
+  bctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 5000; i++) {
+    const bx = (i * 67 + (i % 11) * 13) % 256;
+    const by = (i * 131 + (i % 7) * 29) % 256;
+    const bv = 70 + (i % 115);
+    bctx.fillStyle = `rgb(${bv},${bv},${bv})`;
+    bctx.fillRect(bx, by, 2, 2);
+  }
+  const bumpTex = new THREE.CanvasTexture(bCanvas);
+  bumpTex.wrapS = bumpTex.wrapT = THREE.RepeatWrapping;
+  bumpTex.repeat.set(8, 8);
+  return { roughTex, bumpTex };
 }
-const wetRoughTex = makeWetRoughnessMap();
+const { roughTex: wetRoughTex, bumpTex: wetBumpTex } = makeWetAsphaltMaps();
 
 // =============================================================================
 // 2. AUDIO SYSTEM (REAL 15-TRACK MP3 AUDIO FROM OUR UE 5.9 PROJECT!)
@@ -481,6 +533,7 @@ const AudioMgr = {
       'bgm_cyberpunk_cruise', 'amb_city_day_loop',
       'sfx_car_engine_idle', 'sfx_car_engine_drive', 'sfx_car_door_butterfly',
       'sfx_footstep_wet_01', 'sfx_footstep_wet_02', 'sfx_footstep_wet_03', 'sfx_ui_interact',
+      'sfx_pistol_shot', 'sfx_car_horn', 'sfx_tire_screech', 'sfx_car_bump',
       'vo_civilian_01_move', 'vo_civilian_02_watch', 'vo_civilian_03_carjack',
       'vo_civilian_04_quay', 'vo_civilian_05_vivarium', 'vo_civilian_06_optics',
     ];
@@ -587,9 +640,23 @@ const world = {
   demoStage: 0,
   minimapZoom: 1,
   started: false,
+  camMode: 0, // 0=Chase, 1=Low Cinematic, 2=Hood
+  fireCooldown: 0,
+  muzzleTimer: 0,
+  tracerTimer: 0,
+  toastTimer: 0,
+  recoilBloom: 0,
+  hornCooldown: 0,
 };
 
-// Subtitle Helper
+// Action Toast & Subtitle Helpers
+function showToast(text, dur = 1.6) {
+  const el = document.getElementById('actionToast');
+  el.textContent = text;
+  el.style.display = 'block';
+  world.toastTimer = dur;
+}
+
 let subTimer = 0;
 function showSubtitle(speaker, text, dur = 3.2, voKey = null) {
   document.getElementById('subSpeaker').textContent = speaker;
@@ -780,31 +847,72 @@ class CyberCar {
     this.root.add(this.chassis);
 
     this.bones = {};
+    this.taillightMats = [];
     this.model.traverse((o) => {
       if (o.isMesh) {
         o.castShadow = true;
         o.receiveShadow = true;
         o.frustumCulled = false;
         const mats = Array.isArray(o.material) ? o.material : [o.material];
-        mats.forEach((m) => {
+        const upgraded = mats.map((m) => {
           const mn = (m.name || '').toLowerCase();
           if (mn.includes('glass') || mn.includes('window')) {
-            m.transparent = true; m.opacity = 0.32; m.roughness = 0.05; m.metalness = 0.2;
+            m.transparent = true; m.opacity = 0.34; m.roughness = 0.04; m.metalness = 0.25; m.envMapIntensity = 2.0;
+            return m;
           } else if (mn.includes('paint') || mn.includes('body')) {
-            m.roughness = name.includes('Charcoal') ? 0.28 : 0.14;
-            m.metalness = name.includes('Charcoal') ? 0.55 : 0.78;
-            m.envMapIntensity = 1.6;
+            // Upgrade to Automotive ClearCoat Physical Material!
+            const pm = new THREE.MeshPhysicalMaterial({
+              color: m.color ? m.color.clone() : new THREE.Color(liveryColorHex),
+              map: m.map || null,
+              metalness: name.includes('Charcoal') ? 0.78 : (name.includes('White') ? 0.32 : 0.84),
+              roughness: name.includes('Charcoal') ? 0.24 : 0.16,
+              clearcoat: 1.0,
+              clearcoatRoughness: name.includes('Charcoal') ? 0.06 : 0.03,
+              envMapIntensity: 2.35,
+            });
+            if (name.includes('Blue')) pm.color.setHex(0x1644a8);
+            else if (name.includes('Charcoal')) pm.color.setHex(0x282c34);
+            return pm;
+          } else if (mn.includes('tail') || mn.includes('brake')) {
+            const tm = m.clone();
+            if (tm.emissive) { tm.emissive.setHex(0xff1428); tm.emissiveIntensity = 1.6; }
+            this.taillightMats.push(tm);
+            return tm;
+          } else if (mn.includes('tire') || mn.includes('rubber')) {
+            m.color?.setHex(0x181a1f); m.roughness = 0.65; m.metalness = 0.05;
           }
+          return m;
         });
+        o.material = Array.isArray(o.material) ? upgraded : upgraded[0];
       }
       if (o.isBone) this.bones[o.name] = o;
     });
+
+    // Dynamic Headlights ([L]) & Rear Crimson Brake Reflection Light!
+    this.headlightsOn = false;
+    this.headlightL = new THREE.SpotLight(0xdff0ff, 0, 42, Math.PI / 5, 0.45, 1.4);
+    this.headlightL.position.set(-0.68, 0.72, -2.1);
+    this.headlightL.target.position.set(-0.55, 0.1, -18);
+    this.root.add(this.headlightL, this.headlightL.target);
+
+    this.headlightR = new THREE.SpotLight(0xdff0ff, 0, 42, Math.PI / 5, 0.45, 1.4);
+    this.headlightR.position.set(0.68, 0.72, -2.1);
+    this.headlightR.target.position.set(0.55, 0.1, -18);
+    this.root.add(this.headlightR, this.headlightR.target);
+
+    this.brakeLight = new THREE.PointLight(0xff1428, 0, 9.5, 1.8);
+    this.brakeLight.position.set(0, 0.75, 2.35);
+    this.root.add(this.brakeLight);
 
     this.isTraffic = isTraffic;
     this.hasNpcDriver = hasNpcDriver;
     this.occupiedByPlayer = false;
     this.speed = 0; // m/s
     this.steer = 0;
+    this.driftSlip = 0;
+    this.screechCd = 0;
+    this.isBraking = false;
+    this.isBoosting = false;
     this.wheelSpin = 0;
     this.doorAlpha = 0;
     this.doorTarget = 0;
@@ -847,7 +955,15 @@ class CyberCar {
     this.doorAutoClose = sec;
   }
 
-  update(dt, throttle = 0, steerIn = 0, handbrake = false) {
+  toggleHeadlights() {
+    this.headlightsOn = !this.headlightsOn;
+    this.headlightL.intensity = this.headlightsOn ? 38 : 0;
+    this.headlightR.intensity = this.headlightsOn ? 38 : 0;
+    showToast(this.headlightsOn ? '💡 车灯：已开启' : '💡 车灯：已关闭');
+  }
+
+  update(dt, throttle = 0, steerIn = 0, handbrake = false, boost = false) {
+    if (this.screechCd > 0) this.screechCd -= dt;
     // Traffic AI
     if (this.isTraffic && !this.occupiedByPlayer) {
       if (this.haltTimer > 0) {
@@ -881,14 +997,17 @@ class CyberCar {
       }
     }
 
-    const maxSpd = 35.0; // 126 km/h
+    this.isBoosting = !!(boost && this.occupiedByPlayer && throttle > 0.1 && this.speed > 1.0);
+    this.isBraking = !!(handbrake || (throttle < -0.05 && this.speed > 0.5) || this.speed < -0.4);
+    const maxSpd = this.isBoosting ? 46.6 : 35.5; // 168 km/h Turbo / 128 km/h Normal
     const maxRev = -9.5;
-    const accel = 22.0;
+    const accel = this.isBoosting ? 31.5 : 22.0;
     const brake = 32.0;
     let curAccel = 0;
+    const drifting = !!(this.occupiedByPlayer && handbrake && Math.abs(steerIn) > 0.2 && this.getKmh() > 28);
 
     if (handbrake) {
-      this.speed = THREE.MathUtils.damp(this.speed, 0, 7.5, dt);
+      this.speed = THREE.MathUtils.damp(this.speed, 0, drifting ? 2.8 : 7.5, dt);
       if (Math.abs(this.speed) < 0.15) this.speed = 0;
     } else if (throttle > 0.05) {
       if (this.speed < -0.5) this.speed = Math.min(0, this.speed + brake * dt);
@@ -909,8 +1028,13 @@ class CyberCar {
     const spdFactor = Math.min(1, Math.abs(this.speed) / 5.0);
     const hiDamp = THREE.MathUtils.lerp(1.0, 0.52, Math.min(1, this.getKmh() / 115));
     const dirSign = this.speed >= -0.05 ? 1 : -1;
-    // Left (+steerIn) turns CCW (+Y)
-    this.root.rotation.y += this.steer * 1.48 * spdFactor * hiDamp * dirSign * dt;
+    // Left (+steerIn) turns CCW (+Y); handbrake drift amplifies yaw turn & induces controlled rear slip!
+    this.root.rotation.y += this.steer * 1.48 * spdFactor * hiDamp * (drifting ? 1.42 : 1.0) * dirSign * dt;
+    this.driftSlip = THREE.MathUtils.damp(this.driftSlip, drifting ? -this.steer * 0.24 : 0, 6.5, dt);
+    if (drifting && this.screechCd <= 0) {
+      this.screechCd = 0.78;
+      AudioMgr.playOneShot('sfx_tire_screech', 0.48);
+    }
 
     if (Math.abs(this.speed) > 0.02) {
       const fwd = this.getForwardVec();
@@ -922,17 +1046,29 @@ class CyberCar {
       if (Math.abs(nx) <= maxAbsX) {
         this.root.position.x = nx;
       } else {
+        if (this.occupiedByPlayer && this.getKmh() > 16 && this.screechCd <= 0) {
+          this.screechCd = 0.45;
+          AudioMgr.playOneShot('sfx_car_bump', 0.55);
+        }
         this.root.position.x = Math.sign(nx) * maxAbsX;
         this.speed *= 0.65;
       }
       this.root.position.z = THREE.MathUtils.clamp(nz, -210, 155);
     }
 
-    // Chassis pitch/roll dynamics
-    this.pitchVis = THREE.MathUtils.damp(this.pitchVis, THREE.MathUtils.clamp(-curAccel * 0.0022, -0.04, 0.04), 7, dt);
-    this.rollVis = THREE.MathUtils.damp(this.rollVis, THREE.MathUtils.clamp(this.steer * spdFactor * 0.055, -0.06, 0.06), 7, dt);
+    // Chassis pitch/roll/drift dynamics + glowing red brake light flare!
+    const brakeDive = (this.isBraking && this.speed > 2) ? 0.032 : 0;
+    this.pitchVis = THREE.MathUtils.damp(this.pitchVis, THREE.MathUtils.clamp(-curAccel * 0.0022 + brakeDive, -0.048, 0.048), 7, dt);
+    this.rollVis = THREE.MathUtils.damp(this.rollVis, THREE.MathUtils.clamp(this.steer * spdFactor * (drifting ? 0.08 : 0.055), -0.085, 0.085), 7, dt);
     this.chassis.rotation.x = this.pitchVis;
+    this.chassis.rotation.y = this.driftSlip;
     this.chassis.rotation.z = this.rollVis;
+
+    const brakeGlow = this.isBraking && (this.occupiedByPlayer || Math.abs(this.speed) > 0.4);
+    this.brakeLight.intensity = brakeGlow ? 14 : 0;
+    for (const tm of this.taillightMats) {
+      if (tm.emissiveIntensity !== undefined) tm.emissiveIntensity = brakeGlow ? 5.5 : 1.6;
+    }
 
     // Spin & steer real 7-bone rig
     this.wheelSpin += (this.speed * dt) / 0.39;
@@ -973,10 +1109,27 @@ class SidewalkPed {
     this.toEnd = true;
     this.speed = speed;
     this.fleeTimer = 0;
+    this.talkTimer = 0;
+    this.talkYaw = 0;
     this.fleeDir = new THREE.Vector3(0, 0, -1);
   }
 
+  triggerTalk(heroPos) {
+    this.fleeTimer = 0;
+    this.talkTimer = 4.2;
+    this.talkYaw = Math.atan2(heroPos.x - this.char.root.position.x, heroPos.z - this.char.root.position.z);
+  }
+
+  reactToHorn(hornPos) {
+    if (this.fleeTimer > 0) return;
+    if (Math.hypot(hornPos.x - this.char.root.position.x, hornPos.z - this.char.root.position.z) < 12) {
+      this.talkTimer = Math.max(this.talkTimer, 1.3);
+      this.talkYaw = Math.atan2(hornPos.x - this.char.root.position.x, hornPos.z - this.char.root.position.z);
+    }
+  }
+
   triggerFlee(threatPos) {
+    this.talkTimer = 0;
     this.fleeTimer = 4.2;
     this.fleeDir.subVectors(this.char.root.position, threatPos).setY(0);
     if (this.fleeDir.lengthSq() < 0.01) this.fleeDir.set(0, 0, -1);
@@ -984,6 +1137,13 @@ class SidewalkPed {
   }
 
   update(dt) {
+    if (this.talkTimer > 0 && this.fleeTimer <= 0) {
+      this.talkTimer -= dt;
+      const diff = Math.atan2(Math.sin(this.talkYaw - this.char.root.rotation.y), Math.cos(this.talkYaw - this.char.root.rotation.y));
+      this.char.root.rotation.y += diff * Math.min(1, dt * 8);
+      this.char.updateAnim(dt, 'idle', 0);
+      return;
+    }
     let dirX = 0, dirZ = 0, curSpd = this.speed;
     let mode = 'walk';
     if (this.fleeTimer > 0) {
@@ -1028,24 +1188,44 @@ async function initWorld() {
     setProgress(24, '加载真实 Exchange Quay 模块化建筑套件（Draco 0.81 MB）…');
     const cityKit = await loadGLB('assets/city_kit.glb');
 
-    // Index ALL 38 prototypes from KIT__<AssetName> (handles BOTH single-mesh and multi-primitive Group nodes!)
+    // Index ALL 38 prototypes from KIT__<AssetName> with deep obsidian cyberpunk contrast & mirror rain puddles!
     const protoMap = {};
     const polishMat = (m, assetKey) => {
       if (!m) return;
       const mn = (m.name || '').toLowerCase();
       if (assetKey.includes('Road')) {
+        if (m.color) m.color.multiplyScalar(0.38);
         m.roughnessMap = wetRoughTex;
-        m.roughness = 0.52;
-        m.metalness = 0.15;
-        m.envMapIntensity = 1.95;
+        m.bumpMap = wetBumpTex;
+        m.bumpScale = 0.032;
+        m.roughness = 0.92; // multiplied by wetRoughTex (#080808 puddles -> 0.03 mirror, #b4b4b4 tarmac -> 0.65 matte!)
+        m.metalness = 0.14;
+        m.envMapIntensity = 2.85;
+      } else if (assetKey.includes('Sidewalk')) {
+        if (m.color) m.color.multiplyScalar(0.62);
+        m.roughnessMap = wetRoughTex;
+        m.roughness = 0.85;
+        m.metalness = 0.06;
+        m.envMapIntensity = 1.85;
       } else if (assetKey.includes('GoldenTorus')) {
-        m.metalness = 0.92; m.roughness = 0.16; m.envMapIntensity = 1.8;
+        m.metalness = 0.94; m.roughness = 0.14; m.envMapIntensity = 2.2;
       } else if (mn.includes('leaf') || mn.includes('maple') || mn.includes('palm') || mn.includes('foliage')) {
         m.alphaTest = 0.35; m.side = THREE.DoubleSide; m.transparent = false;
       } else if (mn.includes('glass') || mn.includes('window')) {
-        m.roughness = 0.08; m.metalness = 0.45; m.envMapIntensity = 1.5;
+        if (m.color) m.color.setHex(0x101822);
+        m.roughness = 0.04; m.metalness = 0.35; m.envMapIntensity = 2.2;
+        if (m.emissive && m.emissiveIntensity < 0.8) { m.emissive.setHex(0x3a2e1e); m.emissiveIntensity = 0.55; }
+      } else if (mn.includes('steel') || mn.includes('gunmetal') || mn.includes('metal') || assetKey.includes('Truss') || assetKey.includes('Highway')) {
+        if (m.color) m.color.multiplyScalar(0.36);
+        m.metalness = 0.72; m.roughness = 0.34; m.envMapIntensity = 1.65;
+      } else if (mn.includes('concrete') || mn.includes('charcoal') || mn.includes('clad') || assetKey.startsWith('Bldg_')) {
+        if (m.color && !mn.includes('sign') && !mn.includes('emissive') && !mn.includes('neon') && !mn.includes('billboard')) {
+          m.color.multiplyScalar(0.42);
+        }
+        m.roughness = Math.max(0.35, m.roughness || 0.55);
+        m.envMapIntensity = 1.15;
       } else if (m.envMapIntensity !== undefined) {
-        m.envMapIntensity = 1.05;
+        m.envMapIntensity = 1.1;
       }
     };
     for (const rootObj of cityKit.scene.children) {
@@ -1077,7 +1257,8 @@ async function initWorld() {
     for (const [asset, list] of Object.entries(grouped)) {
       const meshes = protoMap[asset];
       if (!meshes) continue;
-      const castsShadow = !asset.includes('Road') && !asset.includes('Sidewalk') && !asset.includes('Skyline');
+      // 60 FPS shadow optimization: only foreground trees, props & highway piers cast shadows (buildings self-shade cleanly!)
+      const castsShadow = asset.includes('Tree') || asset.includes('Palm') || asset.includes('Highway_Pier') || asset.includes('Lamp') || asset.includes('GoldenTorus');
       for (const proto of meshes) {
         const im = new THREE.InstancedMesh(proto.geometry, proto.material, list.length);
         im.castShadow = castsShadow;
@@ -1183,6 +1364,18 @@ async function initWorld() {
     scene.add(pistolGrp);
     world.pistolMesh = pistolGrp;
 
+    // Real-time Muzzle Flash, Impact Spark & Glowing Bullet Tracer!
+    world.muzzleLight = new THREE.PointLight(0xffbe55, 0, 12, 1.8);
+    scene.add(world.muzzleLight);
+    world.sparkLight = new THREE.PointLight(0xffd266, 0, 8, 1.8);
+    scene.add(world.sparkLight);
+    world.tracerMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.015, 0.015, 1, 6),
+      new THREE.MeshBasicMaterial({ color: 0xffd66b })
+    );
+    world.tracerMesh.visible = false;
+    scene.add(world.tracerMesh);
+
     // 61yo Driver inside Charcoal Supercar + Ejected Prone Instance
     world.ejectedDriver = new RiggedCharacter(driverGLB.scene, 1.0);
     world.ejectedDriver.root.visible = false;
@@ -1265,8 +1458,8 @@ function completeBoardCar(car) {
 function exitCar() {
   if (!world.inVehicle || !world.activeCar) return;
   const car = world.activeCar;
-  if (car.getKmh() > 12) {
-    showSubtitle('SYSTEM', '请先松油门或按 Space 刹停再按 E 下车', 2.0);
+  if (car.getKmh() > 22) {
+    showToast('减速至 22 km/h 以下按 E 下车（按 Space 刹停）', 1.8);
     return;
   }
   car.speed = 0;
@@ -1336,14 +1529,63 @@ function triggerInteract() {
   if (nearestTarget.type === 'car') {
     enterCar(nearestTarget.obj, false);
   } else if (nearestTarget.type === 'ped') {
+    nearestTarget.obj.triggerTalk(world.player.root.position);
     const lines = [
-      ['Exchange Quay is packed today. Traffic never clears.', 'vo_civilian_04_quay'],
+      ['Exchange Quay is packed today. Rain makes the skyline glow though.', 'vo_civilian_04_quay'],
       ['Did you see the light show under Vivarium Bridge?', 'vo_civilian_05_vivarium'],
       ['Optics Zero Six just dropped new neural lenses.', 'vo_civilian_06_optics'],
+      ['Careful on the crosswalk - those hypercars hit 160 in seconds.', 'vo_civilian_04_quay'],
+      ['Nice cobalt jacket - heading toward Exchange Plaza?', 'vo_civilian_05_vivarium'],
     ];
     const [txt, vo] = lines[Math.floor(Math.random() * lines.length)];
-    showSubtitle('CIVILIAN [en]', txt, 3.2, vo);
+    showSubtitle('CIVILIAN [en]', txt, 3.6, vo);
   }
+}
+
+function firePistolWebGL() {
+  if (world.inVehicle || !world.player || world.player.carjackTimer > 0 || world.fireCooldown > 0) return;
+  world.fireCooldown = 0.22;
+  world.recoilBloom = Math.min(2.2, world.recoilBloom + 1.15);
+  world.camPitch = THREE.MathUtils.clamp(world.camPitch + 0.022, -0.78, 0.92);
+  world.camYaw += (Math.random() - 0.5) * 0.012;
+  AudioMgr.playOneShot('sfx_pistol_shot', 0.85);
+
+  const aimDir = new THREE.Vector3();
+  camera.getWorldDirection(aimDir);
+  const muzzlePos = world.pistolMesh.visible
+    ? world.pistolMesh.position.clone().addScaledVector(aimDir, 0.22)
+    : camera.position.clone().addScaledVector(aimDir, 1.2);
+  const hitPos = muzzlePos.clone().addScaledVector(aimDir, 42);
+
+  world.muzzleLight.position.copy(muzzlePos);
+  world.muzzleLight.intensity = 28;
+  world.sparkLight.position.copy(hitPos);
+  world.sparkLight.intensity = 18;
+  world.muzzleTimer = 0.065;
+
+  const delta = hitPos.clone().sub(muzzlePos);
+  const dist = delta.length();
+  world.tracerMesh.position.copy(muzzlePos).addScaledVector(delta, 0.5);
+  world.tracerMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.clone().normalize());
+  world.tracerMesh.scale.set(1, dist, 1);
+  world.tracerMesh.visible = true;
+  world.tracerTimer = 0.055;
+
+  // Halt cars & panic pedestrians in wide gunshot radius!
+  const pPos = world.player.root.position;
+  for (const car of world.cars) {
+    if (!car.occupiedByPlayer && Math.hypot(car.root.position.x - pPos.x, car.root.position.z - pPos.z) < 34) {
+      car.haltTimer = Math.max(car.haltTimer, 10.0);
+    }
+  }
+  let panicked = false;
+  for (const ped of world.pedestrians) {
+    if (Math.hypot(ped.char.root.position.x - pPos.x, ped.char.root.position.z - pPos.z) < 28) {
+      ped.triggerFlee(pPos);
+      panicked = true;
+    }
+  }
+  if (panicked) showSubtitle('CIVILIAN [en]', 'No, no, no, no. Move, move!', 2.8, 'vo_civilian_01_move');
 }
 
 function triggerAimCone() {
@@ -1387,6 +1629,19 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyB') AudioMgr.toggleMusic();
   if (e.code === 'KeyH') document.getElementById('helpPanel').classList.toggle('hidden');
   if (e.code === 'F9') toggleDemo();
+  if (e.code === 'KeyF' && world.inVehicle && world.activeCar && world.hornCooldown <= 0) {
+    world.hornCooldown = 0.55;
+    AudioMgr.playOneShot('sfx_car_horn', 0.8);
+    showToast('📢 鸣笛');
+    for (const ped of world.pedestrians) ped.reactToHorn(world.activeCar.root.position);
+  }
+  if (e.code === 'KeyL' && world.inVehicle && world.activeCar) {
+    world.activeCar.toggleHeadlights();
+  }
+  if (e.code === 'KeyV' && world.inVehicle) {
+    world.camMode = (world.camMode + 1) % 3;
+    showToast(['🎥 视角：标准追尾', '🎥 视角：贴地电影感', '🎥 视角：引擎盖第一人称'][world.camMode]);
+  }
   if (e.code === 'KeyQ' && !world.inVehicle) {
     world.player.isAiming = !world.player.isAiming;
     if (world.player.isAiming) triggerAimCone();
@@ -1402,6 +1657,9 @@ canvas.addEventListener('mousedown', (e) => {
   if (e.button === 0) {
     if (document.pointerLockElement !== canvas) {
       canvas.requestPointerLock?.();
+    }
+    if (!world.inVehicle && world.player && (world.player.isAiming || mouseRightDown)) {
+      firePistolWebGL();
     }
     dragLook = true; lastPointerX = e.clientX; lastPointerY = e.clientY;
   } else if (e.button === 2 && !world.inVehicle) {
@@ -1562,6 +1820,27 @@ function animate(now) {
   }
 
   if (AudioMgr.voiceCooldown > 0) AudioMgr.voiceCooldown -= dt;
+  if (world.fireCooldown > 0) world.fireCooldown -= dt;
+  if (world.hornCooldown > 0) world.hornCooldown -= dt;
+  if (world.recoilBloom > 0) {
+    world.recoilBloom = THREE.MathUtils.damp(world.recoilBloom, 0, 12, dt);
+    document.getElementById('reticle').style.transform = `translate(-50%,-50%) scale(${(1 + world.recoilBloom * 0.45).toFixed(2)})`;
+  }
+  if (world.muzzleTimer > 0) {
+    world.muzzleTimer -= dt;
+    if (world.muzzleTimer <= 0 && world.muzzleLight) {
+      world.muzzleLight.intensity = 0;
+      world.sparkLight.intensity = 0;
+    }
+  }
+  if (world.tracerTimer > 0) {
+    world.tracerTimer -= dt;
+    if (world.tracerTimer <= 0 && world.tracerMesh) world.tracerMesh.visible = false;
+  }
+  if (world.toastTimer > 0) {
+    world.toastTimer -= dt;
+    if (world.toastTimer <= 0) document.getElementById('actionToast').style.display = 'none';
+  }
   if (subTimer > 0) {
     subTimer -= dt;
     if (subTimer <= 0) document.getElementById('subtitleBox').style.display = 'none';
@@ -1633,12 +1912,13 @@ function animate(now) {
   const thr = world.demoActive ? autoThr : ((keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0));
   const str = world.demoActive ? autoSteer : ((keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0));
   const brk = world.demoActive ? autoBrake : !!keys.Space;
+  const bst = !world.demoActive && !!(keys.ShiftLeft || keys.ShiftRight);
 
   for (const car of world.cars) {
     if (world.inVehicle && car === world.activeCar) {
-      car.update(dt, thr, str, brk);
+      car.update(dt, thr, str, brk, bst);
     } else {
-      car.update(dt, 0, 0, false);
+      car.update(dt, 0, 0, false, false);
     }
   }
 
@@ -1647,29 +1927,45 @@ function animate(now) {
     const car = world.activeCar;
     document.getElementById('speedNum').textContent = Math.round(car.getKmh());
     document.getElementById('gearBox').textContent = car.getGearLabel();
-    AudioMgr.updateEngine(true, car.getKmh());
+    const fillPct = Math.min(100, (car.getKmh() / (car.isBoosting ? 168 : 128)) * 100);
+    const barEl = document.getElementById('speedBarFill');
+    barEl.style.width = `${fillPct.toFixed(1)}%`;
+    barEl.style.background = car.isBoosting ? '#38e8ff' : (car.isBraking ? '#ff3b4a' : '#f2b43c');
+    AudioMgr.updateEngine(true, car.getKmh() * (car.isBoosting ? 1.15 : 1.0));
 
     // Gentle auto-align camera behind moving car if not dragging
     if (!dragLook && Math.abs(car.speed) > 2.5 && document.pointerLockElement !== canvas) {
       const diff = Math.atan2(Math.sin(car.root.rotation.y - world.camYaw), Math.cos(car.root.rotation.y - world.camYaw));
       world.camYaw += diff * Math.min(1, dt * 3.2);
     }
-    const dist = 6.6 + Math.min(1, car.getKmh() / 115) * 0.9;
-    const h = 2.05 - Math.sin(world.camPitch) * 3.2;
-    camGoalPos.set(
-      car.root.position.x + Math.sin(world.camYaw) * dist,
-      Math.max(0.8, car.root.position.y + h),
-      car.root.position.z + Math.cos(world.camYaw) * dist
-    );
-    curCamPos.lerp(camGoalPos, Math.min(1, dt * 11));
-    camera.position.copy(curCamPos);
-    camLookPos.set(
-      car.root.position.x - Math.sin(world.camYaw) * 8,
-      car.root.position.y + 1.15 + Math.sin(world.camPitch) * 5,
-      car.root.position.z - Math.cos(world.camYaw) * 8
-    );
-    camera.lookAt(camLookPos);
-    camera.fov = THREE.MathUtils.damp(camera.fov, 76 + Math.min(1, car.getKmh() / 115) * 9, 5, dt);
+    if (world.camMode === 2) {
+      // Hood First-Person Speed View!
+      const fwd = car.getForwardVec();
+      camGoalPos.copy(car.root.position).addScaledVector(fwd, 0.75).add(new THREE.Vector3(0, 1.38, 0));
+      curCamPos.lerp(camGoalPos, Math.min(1, dt * 22));
+      camera.position.copy(curCamPos);
+      camLookPos.copy(curCamPos).addScaledVector(fwd, 18).add(new THREE.Vector3(0, Math.sin(world.camPitch) * 4, 0));
+      camera.lookAt(camLookPos);
+    } else {
+      const baseDist = world.camMode === 1 ? 4.8 : 6.6;
+      const dist = baseDist + Math.min(1, car.getKmh() / 128) * 0.9;
+      const h = (world.camMode === 1 ? 1.35 : 2.05) - Math.sin(world.camPitch) * 3.0;
+      camGoalPos.set(
+        car.root.position.x + Math.sin(world.camYaw) * dist,
+        Math.max(0.65, car.root.position.y + h),
+        car.root.position.z + Math.cos(world.camYaw) * dist
+      );
+      curCamPos.lerp(camGoalPos, Math.min(1, dt * 11));
+      camera.position.copy(curCamPos);
+      camLookPos.set(
+        car.root.position.x - Math.sin(world.camYaw) * 8,
+        car.root.position.y + (world.camMode === 1 ? 0.95 : 1.15) + Math.sin(world.camPitch) * 5,
+        car.root.position.z - Math.cos(world.camYaw) * 8
+      );
+      camera.lookAt(camLookPos);
+    }
+    const baseFov = world.camMode === 2 ? 84 : 76;
+    camera.fov = THREE.MathUtils.damp(camera.fov, baseFov + Math.min(1, car.getKmh() / 128) * 9 + (car.isBoosting ? 8 : 0), 5, dt);
     camera.updateProjectionMatrix();
     sunLight.position.set(car.root.position.x + 36, 72, car.root.position.z + 24);
     sunLight.target.position.copy(car.root.position);
