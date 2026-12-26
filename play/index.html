@@ -615,6 +615,12 @@ class RiggedCharacter {
     this.bones = {};
     this.restQuat = {};
     this.restPos = {};
+    this.parentModelQuat = {};
+    this.parentModelQuatInv = {};
+    this.model.updateMatrixWorld(true);
+    const rootInvQ = new THREE.Quaternion();
+    const tmpWQ = new THREE.Quaternion();
+    this.model.getWorldQuaternion(rootInvQ).invert();
     this.model.traverse((obj) => {
       if (obj.isMesh) {
         obj.castShadow = true;
@@ -629,20 +635,36 @@ class RiggedCharacter {
         this.bones[obj.name] = obj;
         this.restQuat[obj.name] = obj.quaternion.clone();
         this.restPos[obj.name] = obj.position.clone();
+        if (obj.parent) {
+          obj.parent.getWorldQuaternion(tmpWQ);
+          const pmq = rootInvQ.clone().multiply(tmpWQ);
+          this.parentModelQuat[obj.name] = pmq;
+          this.parentModelQuatInv[obj.name] = pmq.clone().invert();
+        }
       }
     });
     this.phase = Math.random() * Math.PI * 2;
     this.tmpQ = new THREE.Quaternion();
-    this.tmpEuler = new THREE.Euler();
+    this.tmpQ2 = new THREE.Quaternion();
+    this.axisX = new THREE.Vector3(1, 0, 0);
+    this.axisY = new THREE.Vector3(0, 1, 0);
+    this.axisZ = new THREE.Vector3(0, 0, 1);
   }
 
-  setBoneDelta(name, rx, ry, rz) {
+  // Exact model-space rotation: +X=Left, +Y=Up, +Z=Forward.
+  // Order: first rollZ (arms down/up), then yawY, then pitchX (swing limbs fore/aft).
+  setBoneModelRot(name, pitchX, yawY, rollZ) {
     const b = this.bones[name];
     const rq = this.restQuat[name];
-    if (!b || !rq) return;
-    this.tmpEuler.set(rx, ry, rz, 'XYZ');
-    this.tmpQ.setFromEuler(this.tmpEuler);
-    b.quaternion.copy(rq).multiply(this.tmpQ);
+    const pmq = this.parentModelQuat[name];
+    const pmqInv = this.parentModelQuatInv[name];
+    if (!b || !rq || !pmq || !pmqInv) return;
+    this.tmpQ.identity();
+    if (pitchX) { this.tmpQ2.setFromAxisAngle(this.axisX, pitchX); this.tmpQ.multiply(this.tmpQ2); }
+    if (yawY)   { this.tmpQ2.setFromAxisAngle(this.axisY, yawY);   this.tmpQ.multiply(this.tmpQ2); }
+    if (rollZ)  { this.tmpQ2.setFromAxisAngle(this.axisZ, rollZ);  this.tmpQ.multiply(this.tmpQ2); }
+    // localQ = inv(parentModelQ) * dq * parentModelQ * restQ
+    b.quaternion.copy(pmqInv).multiply(this.tmpQ).multiply(pmq).multiply(rq);
   }
 
   resetPose() {
@@ -654,93 +676,87 @@ class RiggedCharacter {
     }
   }
 
-  // Smooth anatomical gait using verified local Mixamo axes (local Z swings limbs fore/aft!)
+  // Exact anatomical gait in model space (+X Left, +Y Up, +Z Forward; rest pose is ~52° A-pose)
   updateAnim(dt, mode, speedNorm = 0) {
     this.resetPose();
     if (mode === 'prone') {
-      // Relaxed flat prone pose on asphalt
-      this.setBoneDelta('mixamorigLeftArm', 0, 0, -0.85);
-      this.setBoneDelta('mixamorigRightArm', 0, 0, 0.85);
-      this.setBoneDelta('mixamorigLeftUpLeg', 0, 0, 0.12);
-      this.setBoneDelta('mixamorigRightUpLeg', 0, 0, -0.08);
+      this.setBoneModelRot('mixamorigLeftArm', -0.25, 0, -0.35);
+      this.setBoneModelRot('mixamorigRightArm', -0.15, 0, 0.40);
+      this.setBoneModelRot('mixamorigLeftUpLeg', 0.08, 0, -0.10);
+      this.setBoneModelRot('mixamorigRightUpLeg', -0.05, 0, 0.12);
       return;
     }
     if (mode === 'seated') {
-      this.setBoneDelta('mixamorigLeftUpLeg', 0, 0, -1.35);
-      this.setBoneDelta('mixamorigRightUpLeg', 0, 0, -1.35);
-      this.setBoneDelta('mixamorigLeftLeg', 0, 0, 1.35);
-      this.setBoneDelta('mixamorigRightLeg', 0, 0, 1.35);
-      this.setBoneDelta('mixamorigLeftArm', 0.45, 0.65, -0.75);
-      this.setBoneDelta('mixamorigRightArm', 0.45, -0.65, 0.75);
-      this.setBoneDelta('mixamorigLeftForeArm', 0, 0, -0.45);
-      this.setBoneDelta('mixamorigRightForeArm', 0, 0, 0.45);
+      this.setBoneModelRot('mixamorigLeftUpLeg', -1.35, 0, 0);
+      this.setBoneModelRot('mixamorigRightUpLeg', -1.35, 0, 0);
+      this.setBoneModelRot('mixamorigLeftLeg', 1.35, 0, 0);
+      this.setBoneModelRot('mixamorigRightLeg', 1.35, 0, 0);
+      this.setBoneModelRot('mixamorigLeftArm', -0.85, 0.25, -0.45);
+      this.setBoneModelRot('mixamorigRightArm', -0.85, -0.25, 0.45);
+      this.setBoneModelRot('mixamorigLeftForeArm', -0.35, 0, 0);
+      this.setBoneModelRot('mixamorigRightForeArm', -0.35, 0, 0);
       return;
     }
 
-    const rate = mode === 'jog' ? 9.8 : (mode === 'walk' || mode === 'pistolWalk' ? 6.8 : 2.0);
+    const rate = mode === 'jog' ? 9.6 : (mode === 'walk' || mode === 'pistolWalk' ? 6.6 : 2.0);
     this.phase += dt * rate;
     const s = Math.sin(this.phase);
     const c = Math.cos(this.phase);
 
     if (mode === 'idle') {
-      // Natural relaxed standing arms at sides + subtle breathing
-      this.setBoneDelta('mixamorigLeftArm', 0.06, 0.08, -1.24);
-      this.setBoneDelta('mixamorigRightArm', 0.06, -0.08, 1.24);
-      this.setBoneDelta('mixamorigLeftForeArm', 0, 0.18, -0.14);
-      this.setBoneDelta('mixamorigRightForeArm', 0, -0.18, 0.14);
-      this.setBoneDelta('mixamorigSpine1', 0, 0, Math.sin(this.phase) * 0.02);
+      // Relaxed arms hanging naturally at sides (A-pose is 52° down, add -0.48/+0.48 rad to drop to ~80°)
+      this.setBoneModelRot('mixamorigLeftArm', 0.05, 0, -0.48);
+      this.setBoneModelRot('mixamorigRightArm', 0.05, 0, 0.48);
+      this.setBoneModelRot('mixamorigLeftForeArm', -0.18, 0, -0.08);
+      this.setBoneModelRot('mixamorigRightForeArm', -0.18, 0, 0.08);
+      this.setBoneModelRot('mixamorigSpine1', Math.sin(this.phase) * 0.018, 0, 0);
       return;
     }
 
     if (mode === 'jump') {
-      this.setBoneDelta('mixamorigLeftUpLeg', 0, 0, -0.55);
-      this.setBoneDelta('mixamorigLeftLeg', 0, 0, 0.75);
-      this.setBoneDelta('mixamorigRightUpLeg', 0, 0, 0.28);
-      this.setBoneDelta('mixamorigRightLeg', 0, 0, 0.45);
-      this.setBoneDelta('mixamorigLeftArm', 0, 0.2, -0.75);
-      this.setBoneDelta('mixamorigRightArm', 0, -0.2, 0.75);
+      this.setBoneModelRot('mixamorigLeftUpLeg', -0.52, 0, 0);
+      this.setBoneModelRot('mixamorigLeftLeg', 0.72, 0, 0);
+      this.setBoneModelRot('mixamorigRightUpLeg', 0.25, 0, 0);
+      this.setBoneModelRot('mixamorigRightLeg', 0.45, 0, 0);
+      this.setBoneModelRot('mixamorigLeftArm', -0.35, 0, -0.25);
+      this.setBoneModelRot('mixamorigRightArm', -0.35, 0, 0.25);
       return;
     }
 
     if (mode === 'carjack') {
       const pull = Math.sin(this.phase * 1.4);
-      this.setBoneDelta('mixamorigSpine1', 0, 0, -0.18);
-      this.setBoneDelta('mixamorigLeftArm', 0.3, 0.95 + pull * 0.25, -0.55);
-      this.setBoneDelta('mixamorigRightArm', 0.3, -0.95 - pull * 0.25, 0.55);
-      this.setBoneDelta('mixamorigLeftForeArm', 0, 0.55, -0.35);
-      this.setBoneDelta('mixamorigRightForeArm', 0, -0.55, 0.35);
-      this.setBoneDelta('mixamorigLeftUpLeg', 0, 0, -0.22);
-      this.setBoneDelta('mixamorigRightUpLeg', 0, 0, 0.18);
+      this.setBoneModelRot('mixamorigSpine1', 0.16, 0, 0);
+      this.setBoneModelRot('mixamorigLeftArm', -1.15 + pull * 0.22, 0.2, -0.45);
+      this.setBoneModelRot('mixamorigRightArm', -1.15 - pull * 0.22, -0.2, 0.45);
+      this.setBoneModelRot('mixamorigLeftForeArm', -0.45, 0, 0);
+      this.setBoneModelRot('mixamorigRightForeArm', -0.45, 0, 0);
       return;
     }
 
-    // Walk / Jog / Pistol ADS
-    const amp = (mode === 'jog') ? 0.66 : (mode === 'pistolIdle' ? 0.0 : 0.42 * Math.max(0.55, speedNorm));
+    // Walk / Jog / Pistol ADS: -X pitches leg forward (+Z), +X bends knee back (-Z)
+    const amp = (mode === 'jog') ? 0.62 : (mode === 'pistolIdle' ? 0.0 : 0.42 * Math.max(0.55, speedNorm));
     if (amp > 0.01) {
-      const legL = s * amp;
-      const legR = -s * amp;
-      this.setBoneDelta('mixamorigLeftUpLeg', 0, 0, legL);
-      this.setBoneDelta('mixamorigRightUpLeg', 0, 0, legR);
-      this.setBoneDelta('mixamorigLeftLeg', 0, 0, Math.max(0, -c) * amp * 1.15);
-      this.setBoneDelta('mixamorigRightLeg', 0, 0, Math.max(0, c) * amp * 1.15);
+      this.setBoneModelRot('mixamorigLeftUpLeg', -s * amp, 0, 0);
+      this.setBoneModelRot('mixamorigRightUpLeg', s * amp, 0, 0);
+      this.setBoneModelRot('mixamorigLeftLeg', Math.max(0, c) * amp * 1.15, 0, 0);
+      this.setBoneModelRot('mixamorigRightLeg', Math.max(0, -c) * amp * 1.15, 0, 0);
       if (this.bones.mixamorigHips && this.restPos.mixamorigHips) {
-        this.bones.mixamorigHips.position.y = this.restPos.mixamorigHips.y + Math.abs(s) * (mode === 'jog' ? 0.055 : 0.028);
+        this.bones.mixamorigHips.position.y = this.restPos.mixamorigHips.y + Math.abs(s) * (mode === 'jog' ? 0.045 : 0.022);
       }
     }
 
     if (mode === 'pistolIdle' || mode === 'pistolWalk') {
-      // Crisp two-handed tactical pistol ADS!
-      this.setBoneDelta('mixamorigSpine2', 0, 0.12, 0);
-      this.setBoneDelta('mixamorigRightArm', 0.22, -1.28, 0.32);
-      this.setBoneDelta('mixamorigRightForeArm', 0, -0.22, 0.10);
-      this.setBoneDelta('mixamorigLeftArm', 0.24, 1.05, -0.42);
-      this.setBoneDelta('mixamorigLeftForeArm', 0, 0.72, -0.18);
+      this.setBoneModelRot('mixamorigSpine2', 0.04, 0.12, 0);
+      this.setBoneModelRot('mixamorigRightArm', -1.38, -0.12, 0.46);
+      this.setBoneModelRot('mixamorigRightForeArm', -0.12, 0, 0);
+      this.setBoneModelRot('mixamorigLeftArm', -1.22, 0.45, -0.38);
+      this.setBoneModelRot('mixamorigLeftForeArm', -0.28, 0.35, 0);
     } else {
-      const armAmp = (mode === 'jog') ? 0.58 : 0.34;
-      this.setBoneDelta('mixamorigLeftArm', 0.06, -s * armAmp, -1.20);
-      this.setBoneDelta('mixamorigRightArm', 0.06, -s * armAmp, 1.20);
-      this.setBoneDelta('mixamorigLeftForeArm', 0, 0.22 + Math.max(0, -s) * 0.35, -0.18);
-      this.setBoneDelta('mixamorigRightForeArm', 0, -0.22 - Math.max(0, s) * 0.35, 0.18);
+      const armAmp = (mode === 'jog') ? 0.56 : 0.34;
+      this.setBoneModelRot('mixamorigLeftArm', s * armAmp, 0, -0.48);
+      this.setBoneModelRot('mixamorigRightArm', -s * armAmp, 0, 0.48);
+      this.setBoneModelRot('mixamorigLeftForeArm', -0.22 - Math.max(0, -s) * 0.35, 0, -0.05);
+      this.setBoneModelRot('mixamorigRightForeArm', -0.22 - Math.max(0, s) * 0.35, 0, 0.05);
     }
   }
 }
@@ -1012,34 +1028,43 @@ async function initWorld() {
     setProgress(24, '加载真实 Exchange Quay 模块化建筑套件（Draco 0.81 MB）…');
     const cityKit = await loadGLB('assets/city_kit.glb');
 
-    // Index all 38 prototypes from KIT__<AssetName>
+    // Index ALL 38 prototypes from KIT__<AssetName> (handles BOTH single-mesh and multi-primitive Group nodes!)
     const protoMap = {};
-    cityKit.scene.traverse((obj) => {
-      if (obj.isMesh && obj.name.startsWith('KIT__')) {
-        const assetKey = obj.name.slice(5);
-        // Clean material polish: wet asphalt specular + glowing signs + double-sided leaf cards
-        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-        mats.forEach((m) => {
-          const mn = (m.name || '').toLowerCase();
-          if (assetKey.includes('Road')) {
-            m.roughnessMap = wetRoughTex;
-            m.roughness = 0.55;
-            m.metalness = 0.12;
-            m.envMapIntensity = 1.85;
-          } else if (assetKey.includes('GoldenTorus')) {
-            m.metalness = 0.92; m.roughness = 0.16; m.envMapIntensity = 1.8;
-          } else if (mn.includes('leaf') || mn.includes('maple') || mn.includes('palm') || mn.includes('foliage')) {
-            m.alphaTest = 0.35; m.side = THREE.DoubleSide; m.transparent = false;
-          } else if (mn.includes('glass') || mn.includes('window')) {
-            m.roughness = 0.08; m.metalness = 0.45; m.envMapIntensity = 1.5;
-          }
-        });
-        protoMap[assetKey] = obj;
+    const polishMat = (m, assetKey) => {
+      if (!m) return;
+      const mn = (m.name || '').toLowerCase();
+      if (assetKey.includes('Road')) {
+        m.roughnessMap = wetRoughTex;
+        m.roughness = 0.52;
+        m.metalness = 0.15;
+        m.envMapIntensity = 1.95;
+      } else if (assetKey.includes('GoldenTorus')) {
+        m.metalness = 0.92; m.roughness = 0.16; m.envMapIntensity = 1.8;
+      } else if (mn.includes('leaf') || mn.includes('maple') || mn.includes('palm') || mn.includes('foliage')) {
+        m.alphaTest = 0.35; m.side = THREE.DoubleSide; m.transparent = false;
+      } else if (mn.includes('glass') || mn.includes('window')) {
+        m.roughness = 0.08; m.metalness = 0.45; m.envMapIntensity = 1.5;
+      } else if (m.envMapIntensity !== undefined) {
+        m.envMapIntensity = 1.05;
       }
-    });
+    };
+    for (const rootObj of cityKit.scene.children) {
+      if (!rootObj.name.startsWith('KIT__')) continue;
+      const assetKey = rootObj.name.slice(5);
+      const meshes = [];
+      rootObj.updateMatrixWorld(true);
+      rootObj.traverse((child) => {
+        if (child.isMesh) {
+          const mats = Array.isArray(child.material) ? child.material : [child.material];
+          mats.forEach((m) => polishMat(m, assetKey));
+          meshes.push(child);
+        }
+      });
+      if (meshes.length) protoMap[assetKey] = meshes;
+    }
 
     setProgress(42, '实例化 829 栋赛博摩天楼、VIVARIUM 天桥、金环雕塑与林荫道…');
-    // Group placements by asset for fast InstancedMesh rendering!
+    // Group placements by asset for fast GPU InstancedMesh rendering across ALL primitives!
     const grouped = {};
     for (const pl of layoutRes.placements) {
       const [asset, bx, by, bz, rz, sx, sy, sz] = pl;
@@ -1050,12 +1075,12 @@ async function initWorld() {
 
     const dummy = new THREE.Object3D();
     for (const [asset, list] of Object.entries(grouped)) {
-      const proto = protoMap[asset];
-      if (!proto) continue;
-      // Single-material meshes use GPU InstancedMesh; multi-material meshes clone cleanly
-      if (!Array.isArray(proto.material)) {
+      const meshes = protoMap[asset];
+      if (!meshes) continue;
+      const castsShadow = !asset.includes('Road') && !asset.includes('Sidewalk') && !asset.includes('Skyline');
+      for (const proto of meshes) {
         const im = new THREE.InstancedMesh(proto.geometry, proto.material, list.length);
-        im.castShadow = !asset.includes('Road') && !asset.includes('Sidewalk');
+        im.castShadow = castsShadow;
         im.receiveShadow = true;
         list.forEach(([bx, by, bz, rz, sx, sy, sz], idx) => {
           dummy.position.set(bx, bz, -by);
@@ -1066,16 +1091,6 @@ async function initWorld() {
         });
         im.instanceMatrix.needsUpdate = true;
         scene.add(im);
-      } else {
-        for (const [bx, by, bz, rz, sx, sy, sz] of list) {
-          const m = new THREE.Mesh(proto.geometry, proto.material);
-          m.position.set(bx, bz, -by);
-          m.rotation.set(0, THREE.MathUtils.degToRad(rz), 0);
-          m.scale.set(sx, sz, sy);
-          m.castShadow = !asset.includes('Road') && !asset.includes('Sidewalk');
-          m.receiveShadow = true;
-          scene.add(m);
-        }
       }
     }
 
@@ -1089,8 +1104,8 @@ async function initWorld() {
     scene.add(under);
 
     // 8 Patrolling High-Altitude Sky Drones
-    const droneProto = protoMap['Prop_SkyDrone'];
-    if (droneProto) {
+    const droneMeshes = protoMap['Prop_SkyDrone'];
+    if (droneMeshes && droneMeshes.length) {
       const droneDefs = [
         [-6, -118, 30.5, 14, 22, 0.28, 0.6],
         [4.5, -126, 34.5, 16, 25, -0.24, 2.2],
@@ -1102,10 +1117,11 @@ async function initWorld() {
         [0, -170, 46.0, 30, 54, -0.21, 5.5],
       ];
       for (const [cx, cz, cy, rx, rz, spd, ph] of droneDefs) {
-        const dm = new THREE.Mesh(droneProto.geometry, droneProto.material);
-        dm.scale.setScalar(1.35);
-        scene.add(dm);
-        world.drones.push({ mesh: dm, cx, cy, cz, rx, rz, spd, ph });
+        const dg = new THREE.Group();
+        for (const dp of droneMeshes) dg.add(new THREE.Mesh(dp.geometry, dp.material));
+        dg.scale.setScalar(1.35);
+        scene.add(dg);
+        world.drones.push({ mesh: dg, cx, cy, cz, rx, rz, spd, ph });
       }
     }
 
@@ -1233,10 +1249,10 @@ function completeBoardCar(car) {
   car.isTraffic = false;
   world.player.isAiming = false;
   world.pistolMesh.visible = false;
-  // Seat Heroine cleanly inside cockpit (visible through transparent glass!)
-  world.player.root.visible = true;
+  // Tuck Heroine cleanly inside low-slung supercar cockpit (zero roof clipping)
+  world.player.root.visible = false;
   car.root.add(world.player.root);
-  world.player.root.position.set(-0.34, 0.18, 0.10);
+  world.player.root.position.set(-0.34, 0.05, 0.10);
   world.player.root.rotation.set(0, Math.PI, 0);
   world.player.updateAnim(0.016, 'seated', 0);
   world.camYaw = car.root.rotation.y;
@@ -1258,6 +1274,7 @@ function exitCar() {
   car.openDoorTemporarily(1.6);
   const exitPos = car.getDriverDoorWorldPos();
   scene.add(world.player.root);
+  world.player.root.visible = true;
   world.player.root.position.set(exitPos.x, 0.0, exitPos.z);
   world.player.root.rotation.set(0, car.root.rotation.y + Math.PI, 0);
   world.player.velY = 0;
