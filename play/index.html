@@ -441,11 +441,11 @@ function createSkyAndEnv() {
 }
 createSkyAndEnv();
 
-// Calibrated Dramatic Daylight-After-Rain Sun + Cool Skylight Fill (no washed-out grey shadows!)
-const hemiLight = new THREE.HemisphereLight(0xb8d4f4, 0x161f2b, 0.92);
+// Calibrated Dramatic Daylight-After-Rain Sun + Cool Skylight Fill
+const hemiLight = new THREE.HemisphereLight(0xc2dcf8, 0x2c3a4c, 1.12);
 scene.add(hemiLight);
 
-const sunLight = new THREE.DirectionalLight(0xffeed6, 2.75);
+const sunLight = new THREE.DirectionalLight(0xfff0d8, 2.75);
 sunLight.position.set(38, 56, 26);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(1024, 1024);
@@ -458,59 +458,62 @@ sunLight.shadow.bias = -0.0007;
 scene.add(sunLight);
 scene.add(sunLight.target);
 
-// High-contrast 512px Wet-Asphalt Rain Puddle Roughness + Micro-Gravel Bump Textures!
+// Seamless Multi-Octave Flowing fBm Rain-Puddle Roughness + Micro-Gravel Bump Maps (ZERO polka dots!)
 function makeWetAsphaltMaps() {
+  const N = 256;
+  const hash = (ix, iy, seed) => {
+    const x = ((ix % 64) + 64) % 64;
+    const y = ((iy % 64) + 64) % 64;
+    let h = (x * 374761393 + y * 668265263 + seed * 1442695041) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+  };
+  const vnoise = (x, y, freq, seed) => {
+    const fx = x * freq, fy = y * freq;
+    const ix = Math.floor(fx), iy = Math.floor(fy);
+    const tx = fx - ix, ty = fy - iy;
+    const ux = tx * tx * (3 - 2 * tx), uy = ty * ty * (3 - 2 * ty);
+    const p = Math.round(freq);
+    const a = hash(ix % p, iy % p, seed), b = hash((ix + 1) % p, iy % p, seed);
+    const c = hash(ix % p, (iy + 1) % p, seed), d2 = hash((ix + 1) % p, (iy + 1) % p, seed);
+    return (a + (b - a) * ux) * (1 - uy) + (c + (d2 - c) * ux) * uy;
+  };
   const rCanvas = document.createElement('canvas');
-  rCanvas.width = 512; rCanvas.height = 512;
+  rCanvas.width = N; rCanvas.height = N;
   const rctx = rCanvas.getContext('2d');
-  // Matte coarse dry/damp tarmac base (#b4b4b4 -> Roughness ~0.70)
-  rctx.fillStyle = '#b4b4b4';
-  rctx.fillRect(0, 0, 512, 512);
-  // Micro gravel grain noise
-  for (let i = 0; i < 6500; i++) {
-    const gx = (i * 97 + (i % 13) * 19) % 512;
-    const gy = (i * 53 + (i % 17) * 23) % 512;
-    const v = 145 + (i % 70);
-    rctx.fillStyle = `rgb(${v},${v},${v})`;
-    rctx.fillRect(gx, gy, 2, 2);
+  const rImg = rctx.createImageData(N, N);
+  const bCanvas = document.createElement('canvas');
+  bCanvas.width = N; bCanvas.height = N;
+  const bctx = bCanvas.getContext('2d');
+  const bImg = bctx.createImageData(N, N);
+
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const u = x / N, v = y / N;
+      // Elongated along-road fBm rain streaks & organic flowing rainwater sheets
+      const n1 = vnoise(u, v * 0.5, 4, 11);
+      const n2 = vnoise(u, v, 8, 29);
+      const n3 = vnoise(u, v, 16, 53);
+      const grain = vnoise(u, v, 48, 97);
+      const fbm = n1 * 0.52 + n2 * 0.30 + n3 * 0.18;
+      // Smooth continuous puddle transition: puddles (fbm > 0.54) -> mirror 0.04, damp tarmac -> 0.42..0.76
+      const pud = THREE.MathUtils.clamp((fbm - 0.50) * 5.2, 0, 1);
+      const dryR = 0.46 + grain * 0.30;
+      const rVal = Math.round(THREE.MathUtils.lerp(dryR, 0.035, pud) * 255);
+      const bVal = Math.round(THREE.MathUtils.lerp(90 + grain * 95, 128, pud));
+      const idx = (y * N + x) * 4;
+      rImg.data[idx] = rImg.data[idx + 1] = rImg.data[idx + 2] = rVal; rImg.data[idx + 3] = 255;
+      bImg.data[idx] = bImg.data[idx + 1] = bImg.data[idx + 2] = bVal; bImg.data[idx + 3] = 255;
+    }
   }
-  // Sharp mirror rainwater puddles (#080808 -> Roughness ~0.03)
-  for (let i = 0; i < 42; i++) {
-    const x = (i * 119 + 41) % 512;
-    const y = (i * 197 + 23) % 512;
-    const rx = 26 + (i % 5) * 18;
-    const ry = 42 + (i % 4) * 24;
-    const g = rctx.createRadialGradient(x, y, 6, x, y, Math.max(rx, ry));
-    g.addColorStop(0.0, '#070707');
-    g.addColorStop(0.62, '#111111');
-    g.addColorStop(0.84, '#444444');
-    g.addColorStop(1.0, 'rgba(180,180,180,0)');
-    rctx.save();
-    rctx.translate(x, y);
-    rctx.scale(1, ry / rx);
-    rctx.fillStyle = g;
-    rctx.beginPath(); rctx.arc(0, 0, rx, 0, Math.PI * 2); rctx.fill();
-    rctx.restore();
-  }
+  rctx.putImageData(rImg, 0, 0);
+  bctx.putImageData(bImg, 0, 0);
   const roughTex = new THREE.CanvasTexture(rCanvas);
   roughTex.wrapS = roughTex.wrapT = THREE.RepeatWrapping;
-  roughTex.repeat.set(4, 4);
-
-  const bCanvas = document.createElement('canvas');
-  bCanvas.width = 256; bCanvas.height = 256;
-  const bctx = bCanvas.getContext('2d');
-  bctx.fillStyle = '#808080';
-  bctx.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 5000; i++) {
-    const bx = (i * 67 + (i % 11) * 13) % 256;
-    const by = (i * 131 + (i % 7) * 29) % 256;
-    const bv = 70 + (i % 115);
-    bctx.fillStyle = `rgb(${bv},${bv},${bv})`;
-    bctx.fillRect(bx, by, 2, 2);
-  }
+  roughTex.repeat.set(2.5, 2.5);
   const bumpTex = new THREE.CanvasTexture(bCanvas);
   bumpTex.wrapS = bumpTex.wrapT = THREE.RepeatWrapping;
-  bumpTex.repeat.set(8, 8);
+  bumpTex.repeat.set(6, 6);
   return { roughTex, bumpTex };
 }
 const { roughTex: wetRoughTex, bumpTex: wetBumpTex } = makeWetAsphaltMaps();
@@ -813,11 +816,12 @@ class RiggedCharacter {
     }
 
     if (mode === 'pistolIdle' || mode === 'pistolWalk') {
-      this.setBoneModelRot('mixamorigSpine2', 0.04, 0.12, 0);
-      this.setBoneModelRot('mixamorigRightArm', -1.38, -0.12, 0.46);
-      this.setBoneModelRot('mixamorigRightForeArm', -0.12, 0, 0);
-      this.setBoneModelRot('mixamorigLeftArm', -1.22, 0.45, -0.38);
-      this.setBoneModelRot('mixamorigLeftForeArm', -0.28, 0.35, 0);
+      // Exact two-handed forward tactical pistol ADS (level A-pose with rollZ, then swing both arms forward +Z with yawY!)
+      this.setBoneModelRot('mixamorigSpine2', 0.04, -0.16, 0);
+      this.setBoneModelRot('mixamorigRightArm', 0, 1.38, -0.78);
+      this.setBoneModelRot('mixamorigRightForeArm', 0, 0.14, 0);
+      this.setBoneModelRot('mixamorigLeftArm', 0, -1.05, 0.72);
+      this.setBoneModelRot('mixamorigLeftForeArm', 0, -0.55, 0);
     } else {
       const armAmp = (mode === 'jog') ? 0.56 : 0.34;
       this.setBoneModelRot('mixamorigLeftArm', s * armAmp, 0, -0.48);
@@ -1216,11 +1220,11 @@ async function initWorld() {
         m.roughness = 0.04; m.metalness = 0.35; m.envMapIntensity = 2.2;
         if (m.emissive && m.emissiveIntensity < 0.8) { m.emissive.setHex(0x3a2e1e); m.emissiveIntensity = 0.55; }
       } else if (mn.includes('steel') || mn.includes('gunmetal') || mn.includes('metal') || assetKey.includes('Truss') || assetKey.includes('Highway')) {
-        if (m.color) m.color.multiplyScalar(0.36);
-        m.metalness = 0.72; m.roughness = 0.34; m.envMapIntensity = 1.65;
+        if (m.color) m.color.multiplyScalar(0.52);
+        m.metalness = 0.62; m.roughness = 0.36; m.envMapIntensity = 1.65;
       } else if (mn.includes('concrete') || mn.includes('charcoal') || mn.includes('clad') || assetKey.startsWith('Bldg_')) {
         if (m.color && !mn.includes('sign') && !mn.includes('emissive') && !mn.includes('neon') && !mn.includes('billboard')) {
-          m.color.multiplyScalar(0.42);
+          m.color.multiplyScalar(0.55);
         }
         m.roughness = Math.max(0.35, m.roughness || 0.55);
         m.envMapIntensity = 1.15;
