@@ -279,6 +279,8 @@
       <p class="intro">基于 Unreal Engine 5.9 原生 MetaHuman（4K 真实扫描皮肤毛孔与次表面散射、真实角膜泪线眼球、真 HairStrands 颅顶贴合毛发与参数化都市服饰）、Epic 高模 72° 蝴蝶门超跑与 Poly Haven 白昼湿沥青 PBR 管线构建的可步行可驾驶赛博朋克未来都市。全城 38 位角色（东亚女主、61 岁银发酒红毛衣司机及 36 名不同年龄/肤色/穿搭的街头行人）100% 采用真 UE 5.9 MetaHuman 与共享 `metahuman_base_skel` 动捕重定向，全部 36/36 街头行人沿花岗岩林荫道连续真实行走（零原地踏步、零卡死），在原生 1920×1080 硬件光追 Lumen（HWRT=1）下实测平均 46.91 FPS、全程 0 冻结段，并通过无参数手动游玩冒烟验收。</p>
     </div>
     <div class="badges">
+      <a class="btn primary" href="play/" style="padding:10px 18px;font-size:14px;">🎮 在线网页试玩（WebGL 秒开）</a>
+      <a class="btn" href="play/?mode=cloud" style="padding:10px 16px;font-size:14px;border-color:rgba(52,211,153,0.5);background:rgba(16,48,38,0.8);color:#a7f3d0;">☁️ UE 5.9 真光追云试玩（ROG RTX 5070 Ti）</a>
       <span class="badge perf">原生 1080p HWRT 实测 46.91 FPS · 最高单帧 58.86 ms · 0 冻结</span>
       <span class="badge">38/38 原生 UE 5.9 MetaHuman（4K SSS + 真 HairStrands 头发）</span>
       <span class="badge">36/36 街头行人连续行走 · 0 卡死 · 平均步行 54.8 m</span>
@@ -318,7 +320,9 @@
           <li><span>手动游玩冒烟验收</span><span>MANUAL_SMOKE_OK（126.72 km/h 实驾 → 刹停下车 → 2.21 m 步行）</span></li>
         </ul>
         <div class="note-box">
-          在线游玩说明：当前节点未部署公网 Pixel Streaming 网页串流服务，本页提供经 DXGI ddagrab 采集与 ffmpeg freezedetect 零冻结认证的原生 1080p 硬件光追实机录像（30fps CFR 封装）、原帖并排对照视频及 V23 真 MetaHuman 实机特写；Windows 独立运行包与 UE 5.9 可编辑工程均完整归档在 ROG 节点可供直接游玩与二次开发。
+          <strong>🎮 在线网页试玩双模式已开放：</strong>
+          <a href="play/" style="font-weight:700;">⚡ WebGL 极速本地版（play/）</a> 直接在浏览器加载真实 829 实例城市、5 款 72° 蝴蝶门超跑与 36 名漫步 NPC（仅 ~5.7 MB，永久在线不限人数）；
+          <a href="play/?mode=cloud" style="font-weight:700;color:#6ee7b7;">☁️ UE 5.9 真光追云串流（Pixel Streaming 2）</a> 按需唤醒 ROG RTX 5070 Ti 离屏运行原版 V23 硬件光追 + 38 名原生 MetaHuman（空闲 3 分钟自动休眠释放显卡）。
         </div>
       </div>
     </div>
