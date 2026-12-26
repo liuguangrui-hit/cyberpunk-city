@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Exchange Quay · 赛博朋克城市可玩复现 · Unreal Engine 5.9</title>
+  <title>Exchange Quay · 赛博朋克城市可玩复现（V24b）· Unreal Engine 5.9</title>
   <link rel="icon" href="data:,">
   <style>
     :root {
@@ -50,7 +50,7 @@
       font-weight: 600;
     }
     h1 { margin: 0; font-size: clamp(26px, 4vw, 40px); font-weight: 700; letter-spacing: -0.02em; }
-    .intro { margin: 10px 0 0; color: var(--muted); max-width: 760px; font-size: 15px; }
+    .intro { margin: 10px 0 0; color: var(--muted); max-width: 780px; font-size: 15px; }
     .badges { display: flex; flex-wrap: wrap; gap: 8px; }
     .badge {
       background: var(--surface-2);
@@ -176,7 +176,7 @@
     }
     kbd {
       display: inline-block;
-      min-width: 48px;
+      min-width: 54px;
       text-align: center;
       padding: 4px 8px;
       border-radius: 6px;
@@ -274,143 +274,145 @@
 <main>
   <header class="masthead">
     <div>
-      <p class="eyebrow">AI SCIENTIST GAME LAB · UNREAL ENGINE 5.9 NATIVE METAHUMAN + HWRT LUMEN</p>
-      <h1>Exchange Quay 赛博朋克都市（V23 原生 MetaHuman 写实版）</h1>
-      <p class="intro">基于 Unreal Engine 5.9 原生 MetaHuman（4K 真实扫描皮肤毛孔与次表面散射、真实角膜泪线眼球、真 HairStrands 颅顶贴合毛发与参数化都市服饰）、Epic 高模 72° 蝴蝶门超跑与 Poly Haven 白昼湿沥青 PBR 管线构建的可步行可驾驶赛博朋克未来都市。全城 38 位角色（东亚女主、61 岁银发酒红毛衣司机及 36 名不同年龄/肤色/穿搭的街头行人）100% 采用真 UE 5.9 MetaHuman 与共享 `metahuman_base_skel` 动捕重定向，全部 36/36 街头行人沿花岗岩林荫道连续真实行走（零原地踏步、零卡死），在原生 1920×1080 硬件光追 Lumen（HWRT=1）下实测平均 46.91 FPS、全程 0 冻结段，并通过无参数手动游玩冒烟验收。</p>
+      <p class="eyebrow">AI SCIENTIST GAME LAB · UNREAL ENGINE 5.9 V24B · 4K PBR + NATIVE METAHUMAN + HWRT LUMEN</p>
+      <h1>Exchange Quay 赛博朋克都市（V24b 人物·材质·交互全面升级版）</h1>
+      <p class="intro">基于 Unreal Engine 5.9 原生 MetaHuman、16 张真实 4K PBR 贴图（雨后裂缝湿沥青水洼、花岗岩地砖与金属混凝土立面）与 Epic Automotive ClearCoat 金属漆 72° 蝴蝶门超跑构建的完整可玩赛博朋克都市。V24b 全面重做了雨后多云日光与镜面水洼反差、为女主与 61 岁司机精绘 520 根微纤自然眉并重绑全密度齐肩女发与珍珠白/钴蓝机能夹克，同时新增 <code>Q</code>/右键战术举枪、左键实弹射击（曳光弹/火光/火花/枪声）、<code>Shift</code> 涡轮加速、<code>Space</code> 手刹漂移、<code>L</code> 车灯、<code>F</code> 喇叭与 <code>V</code> 三视角切换。</p>
     </div>
     <div class="badges">
-      <a class="btn primary" href="play/" style="padding:10px 18px;font-size:14px;">🎮 在线网页试玩（WebGL 秒开）</a>
-      <a class="btn" href="play/?mode=cloud" style="padding:10px 16px;font-size:14px;border-color:rgba(52,211,153,0.5);background:rgba(16,48,38,0.8);color:#a7f3d0;">☁️ UE 5.9 真光追云试玩（ROG RTX 5070 Ti）</a>
-      <span class="badge perf">原生 1080p HWRT 实测 46.91 FPS · 最高单帧 58.86 ms · 0 冻结</span>
-      <span class="badge">38/38 原生 UE 5.9 MetaHuman（4K SSS + 真 HairStrands 头发）</span>
-      <span class="badge">36/36 街头行人连续行走 · 0 卡死 · 平均步行 54.8 m</span>
-      <span class="badge">UE 5.9 DX12 硬件光追 Lumen · 789 实例 · 680 m 城市峡谷</span>
+      <a class="btn primary" href="play/?v=24b" style="padding:10px 18px;font-size:14px;">🎮 在线网页试玩（V24b WebGL 秒开）</a>
+      <a class="btn" href="play/?mode=cloud&v=24b" style="padding:10px 16px;font-size:14px;border-color:rgba(52,211,153,0.5);background:rgba(16,48,38,0.8);color:#a7f3d0;">☁️ UE 5.9 1080p 真光追云试玩（RTX 5070 Ti）</a>
+      <span class="badge perf">V24b 原生 1080p HWRT 实录 31.91 FPS · 0 冻结段</span>
+      <span class="badge">16 张 4K PBR 湿沥青水洼 + Epic ClearCoat 金属漆超跑</span>
+      <span class="badge">女主 520 根微纤眉 + 全密度 HairStrands 女发 + 珍珠白机能服</span>
+      <span class="badge">36/36 行人连续行走 44.1–54.9 m · Q/LMB 战术射击</span>
     </div>
   </header>
 
   <section id="gameplay">
-    <h2>实机游玩录像与原帖对照</h2>
+    <h2>V24b 实机游玩录像与原帖对照</h2>
     <div class="hero-grid">
       <div class="card">
         <div class="video-wrap" id="videoWrap">
-          <video id="mainVideo" controls playsinline preload="metadata" poster="media/ue5_cam1_drive.jpg">
-            <source src="media/cyberpunk_city_gameplay.mp4" type="video/mp4">
+          <video id="mainVideo" controls playsinline preload="metadata" poster="media/ue5_cam1_drive.jpg?v=24b">
+            <source src="media/cyberpunk_city_gameplay.mp4?v=24b" type="video/mp4">
           </video>
         </div>
         <div class="video-bar">
-          <span id="videoCaption">当前播放：Unreal Engine 5.9 Win64 Shipping 原生 1080p 硬件光追实机录像（DXGI ddagrab 30fps CFR 零冻结封装，引擎实测 46.91 FPS）</span>
+          <span id="videoCaption">当前播放：V24b Unreal Engine 5.9 Win64 Shipping 原生 1080p 硬件光追实机录像（4K 湿沥青水洼 + ClearCoat 超跑 + 新眉发与机能服，0 冻结段）</span>
           <div class="btn-row">
-            <button type="button" class="btn primary" id="btnPlayOurs">实机录像</button>
-            <button type="button" class="btn" id="btnPlayCompare">原帖并排对照</button>
-            <a class="btn" id="btnDownload" href="media/cyberpunk_city_gameplay.mp4" download>下载当前视频</a>
+            <button type="button" class="btn primary" id="btnPlayOurs">V24b 实机录像</button>
+            <button type="button" class="btn" id="btnPlayCompare">V24b 原帖并排对照</button>
+            <a class="btn" id="btnDownload" href="media/cyberpunk_city_gameplay.mp4?v=24b" download>下载当前视频</a>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <h3 style="margin:0 0 12px;font-size:15px;">V23 工程与实测参数</h3>
+        <h3 style="margin:0 0 12px;font-size:15px;">V24b 工程与实测参数</h3>
         <ul class="spec-list">
           <li><span>引擎与渲染</span><span>UE 5.9 · DX12 SM6 · 硬件光追 Lumen（HWRT=1）· TSR 100% 原生</span></li>
-          <li><span>实机引擎帧率</span><span>平均 46.91 FPS · 1% Low 21.79 FPS · P99 45.89 ms · 最高单帧 58.86 ms · 0 冻结</span></li>
-          <li><span>原生 MetaHuman 阵容</span><span>38/38 全载入（女主 + 61 岁司机 + 36 名 6 型多样化街头行人 · 9 条真动捕）</span></li>
-          <li><span>角色写实材质</span><span>4K 真实扫描皮肤毛孔 SSS · 真实眼部角膜泪线 · 8/8 颅顶贴合 HairStrands 毛发</span></li>
-          <li><span>街区行人真实漫步</span><span>36/36 持续移动 · 0 卡死 · 35 秒最短步行 39.8 m / 平均 54.8 m</span></li>
-          <li><span>高模超跑与座舱</span><span>5 款 21k 面 Epic 超跑 · 真切割 72° 蝴蝶门 · 透明玻璃实坐座舱</span></li>
-          <li><span>城市规模与材质</span><span>789 实例 · 680 m 无阻挡峡谷 · Poly Haven 2K/4K 白昼湿沥青 PBR</span></li>
-          <li><span>手动游玩冒烟验收</span><span>MANUAL_SMOKE_OK（126.72 km/h 实驾 → 刹停下车 → 2.21 m 步行）</span></li>
+          <li><span>V24b 实机帧率</span><span>平均 31.91 FPS · P99 52.53 ms · 1920×1080 · FREEZEDETECT 0 冻结</span></li>
+          <li><span>4K PBR 与车漆</span><span>16 张 4K 贴图（湿沥青水洼 / 建筑金属混凝土 / 花岗岩）· ClearCoat 超跑</span></li>
+          <li><span>人物写实升级</span><span>520 根 2x 超采样微纤眉 · 全密度 Female_ChoppyLob 齐肩发 · 珍珠白/钴蓝夹克</span></li>
+          <li><span>街区行人漫步</span><span>36/36 持续移动 · 0 卡死 · 35 秒最短步行 44.1 m / 平均 54.9 m · 近景高模</span></li>
+          <li><span>新增实战交互</span><span>Q/右键战术举枪 · 左键实弹射击曳光弹 · 涡轮加速 · 漂移 · 车灯/喇叭/3 视角</span></li>
+          <li><span>手动游玩冒烟</span><span>MANUAL_SMOKE_OK（125.88 km/h 实驾 40.5 m → 刹停下车 → 2.44 m 步行）</span></li>
+          <li><span>1080p 云串流</span><span>Pixel Streaming 2 · 6–20 Mbps H.264 · 自动解除静音 · 0% 丢包</span></li>
         </ul>
         <div class="note-box">
-          <strong>🎮 在线网页试玩双模式已开放：</strong>
-          <a href="play/" style="font-weight:700;">⚡ WebGL 极速本地版（play/）</a> 直接在浏览器加载真实 829 实例城市、5 款 72° 蝴蝶门超跑与 36 名漫步 NPC（仅 ~5.7 MB，永久在线不限人数）；
-          <a href="play/?mode=cloud" style="font-weight:700;color:#6ee7b7;">☁️ UE 5.9 真光追云串流（Pixel Streaming 2）</a> 按需唤醒 ROG RTX 5070 Ti 离屏运行原版 V23 硬件光追 + 38 名原生 MetaHuman（空闲 3 分钟自动休眠释放显卡）。
+          <strong>🎮 在线网页试玩双模式已同步升级至 V24b：</strong>
+          <a href="play/?v=24b" style="font-weight:700;">⚡ V24b WebGL 极速本地版（play/）</a> 升级多倍频流动雨洼沥青、ClearCoat 超跑、双手前举射击与 4 套新音效（永久在线秒开）；
+          <a href="play/?mode=cloud&v=24b" style="font-weight:700;color:#6ee7b7;">☁️ V24b UE 5.9 1080p 真光追云串流</a> 按需唤醒 ROG RTX 5070 Ti 离屏运行原版硬件光追与完整 MetaHuman 阵容。
         </div>
       </div>
     </div>
   </section>
 
   <section id="controls">
-    <h2>实机操作键位</h2>
+    <h2>V24b 实机操作键位</h2>
     <div class="keys-grid">
       <div class="key-item"><kbd>WASD</kbd><span>步行移动 / 驾驶加速与转向</span></div>
-      <div class="key-item"><kbd>Mouse</kbd><span>自由环视与抬头仰望摩天楼群</span></div>
-      <div class="key-item"><kbd>E</kbd><span>上车 / 掀蝴蝶门劫车 / 下车 / 与市民对话</span></div>
-      <div class="key-item"><kbd>RMB</kbd><span>战术举手拦停前方车流并惊动行人</span></div>
-      <div class="key-item"><kbd>Shift</kbd><span>步行冲刺奔跑</span></div>
-      <div class="key-item"><kbd>Space</kbd><span>跳跃 / 驾驶手刹漂移</span></div>
-      <div class="key-item"><kbd>M</kbd><span>切换左下角实时雷达小地图缩放</span></div>
-      <div class="key-item"><kbd>B / F9</kbd><span>背景音乐开关 / 一键触发四段演示</span></div>
+      <div class="key-item"><kbd>Shift</kbd><span>步行冲刺 / 驾驶涡轮加速（青色充能条 + 动态 FOV）</span></div>
+      <div class="key-item"><kbd>Space</kbd><span>跳跃 / 驾驶手刹漂移（胎啸音效 + 动态刹车反光）</span></div>
+      <div class="key-item"><kbd>E</kbd><span>上车 / 掀 72° 蝴蝶门劫车 / 下车 / 与行人转身对话</span></div>
+      <div class="key-item"><kbd>Q / RMB</kbd><span>切换或按住战术举枪瞄准（动态青色准星 + 拦停车辆）</span></div>
+      <div class="key-item"><kbd>LMB</kbd><span>实弹射击（枪口火光 / 3D 曳光弹 / 弹着火花 / 后坐力）</span></div>
+      <div class="key-item"><kbd>V / C</kbd><span>循环切换 3 种驾驶视角（追尾 / 低位电影 / 引擎盖）</span></div>
+      <div class="key-item"><kbd>L / F</kbd><span>开关双聚光车头灯 / 鸣笛双音喇叭（路人侧目避让）</span></div>
+      <div class="key-item"><kbd>M / B / H</kbd><span>雷达小地图缩放 / 背景音乐开关 / 完整键位面板</span></div>
+      <div class="key-item"><kbd>F9</kbd><span>一键触发四段自动实机演示</span></div>
     </div>
   </section>
 
   <section id="cast">
-    <h2>V23 原生 UE 5.9 MetaHuman 实机近景与 36/36 行人行走质检</h2>
+    <h2>V24b 原生 UE 5.9 MetaHuman 实机近景与 36/36 行人质检</h2>
     <div class="dual-grid">
       <figure>
-        <img src="media/mh_heroine_portrait.jpg" alt="UE 5.9 原生 MetaHuman 女主实机仰拍特写">
-        <figcaption><strong>原生 MetaHuman 女主仰拍近景（CyberHeroine · 17.4s）</strong>：4K 扫描真人东亚面容与次表面散射皮肤、颅顶自然贴合的浓密乌黑 `Female_ChoppyLob` 真 HairStrands 齐颌短发、白蓝科技夹克，立于 VIVARIUM 天桥、ECHO 灯牌与斜撑钢架之下。</figcaption>
+        <img src="media/mh_heroine_portrait.jpg?v=24b" alt="V24b UE 5.9 原生 MetaHuman 女主实机仰拍特写">
+        <figcaption><strong>V24b 原生 MetaHuman 女主仰拍近景（CyberHeroine · 17.4s）</strong>：2K 精绘 520 根渐变微纤眉与 4K 扫描皮肤 SSS、全密度 `Female_ChoppyLob` 齐肩女发与珍珠白/钴蓝机能夹克，立于 VIVARIUM 天桥与斜撑钢架之下。</figcaption>
       </figure>
       <figure>
-        <img src="media/mh_heroine_pistol.jpg" alt="UE 5.9 原生 MetaHuman 女主过肩战术举枪与湿地倒影">
-        <figcaption><strong>过肩战术举枪拦车（19.5s）</strong>：真 HairStrands 发丝在白昼天光下呈现自然高光与剪影，右手精确贴合 `hand_r` 骨骼持战术手枪瞄准 EXCHANGE QUAY / OPTICS 06 路口对向来车。</figcaption>
+        <img src="media/mh_heroine_pistol.jpg?v=24b" alt="V24b UE 5.9 女主过肩战术举枪与 4K 雨洼镜面倒影">
+        <figcaption><strong>V24b 过肩战术举枪拦车（19.5s）</strong>：厚实乌黑 HairStrands 发丝与珍珠白机能夹克在雨后日光下层次分明，脚下 4K 裂缝湿沥青水洼清晰倒映整座街区与天空。</figcaption>
       </figure>
       <figure>
-        <img src="media/mh_driver_carjack.jpg" alt="72 度蝴蝶门劫车与 61 岁原生 MetaHuman 司机特写">
-        <figcaption><strong>72° 蝴蝶门劫车与 61 岁原生 MetaHuman 司机（CyberDriver · 27.4s）</strong>：61 岁银灰寸头（`Male_ClassicCrewCut`）真扫描面容、深酒红针织毛衣、卡其工装裤与皮靴司机被拉出透明座舱贴地翻倒，背景人行道行人同步自然前行。</figcaption>
+        <img src="media/mh_driver_carjack.jpg?v=24b" alt="V24b 72 度蝴蝶门劫车与 61 岁原生 MetaHuman 司机特写">
+        <figcaption><strong>V24b 72° 蝴蝶门劫车与 61 岁司机（CyberDriver · 27.4s）</strong>：ClearCoat 金属漆枪灰超跑掀开真切割蝴蝶门，重绘银灰眉的 61 岁 MetaHuman 司机翻倒在 4K 湿沥青路面上，背景行人自然前行。</figcaption>
       </figure>
       <figure>
-        <img src="media/mh_sidewalk_walking.jpg" alt="36 名原生 MetaHuman 行人沿双侧花岗岩人行道连续行走">
-        <figcaption><strong>36/36 街头 MetaHuman 行人连续漫步（10.5s）</strong>：6 套独立构建的不同肤色/性别/穿搭 MetaHuman 行人沿净空花岗岩林荫道持续行走，零原地踏步、零膝关节形变（35 秒实测最短步行 39.8 m、平均 54.8 m）。</figcaption>
+        <img src="media/mh_sidewalk_walking.jpg?v=24b" alt="V24b 36 名原生 MetaHuman 行人沿 4K 花岗岩人行道连续行走">
+        <figcaption><strong>V24b 36/36 街头行人连续漫步（10.5s）</strong>：6 套 MetaHuman 行人在 4K 湿润花岗岩林荫道上自然行走，零原地踏步、近景不锁低模（35 秒实测最短步行 44.1 m、平均 54.9 m）。</figcaption>
       </figure>
     </div>
   </section>
 
   <section id="audit">
-    <h2>实机画面与原帖逐段并排审计（V23 原生 MetaHuman 硬件光追）</h2>
+    <h2>V24b 实机画面与原帖逐段并排审计（硬件光追 Lumen）</h2>
     <div class="strip-stack">
       <figure>
-        <img src="media/compare_beat1_drive.jpg" alt="片段一：蓝车加速穿越 Exchange Quay 十字路口并排对照">
-        <figcaption><strong>片段一 · 十字路口驾车加速</strong>：左为原帖 0s–6s，右为 UE 5.9 Shipping V23 硬件光追实机画面。展现 21k 面金属蓝超跑、Poly Haven 2K 雨后湿柏油水洼镜面反射、VIVARIUM 玻璃弧形天桥、钟楼亭、双车道车流及同步四挡速度表。</figcaption>
+        <img src="media/compare_beat1_drive.jpg?v=24b" alt="V24b 片段一：蓝车加速穿越 Exchange Quay 十字路口并排对照">
+        <figcaption><strong>片段一 · 十字路口驾车加速（V24b）</strong>：左为原帖 0s–6s，右为 V24b UE 5.9 实机画面。4K 裂缝湿沥青水洼与干燥 tarmac 反差鲜明，Epic ClearCoat 金属蓝超跑、VIVARIUM 弧形天桥、钟楼亭与雨后多云日光高度对齐原作质感。</figcaption>
       </figure>
       <figure>
-        <img src="media/compare_beat2_walk.jpg" alt="片段二：原生 MetaHuman 女主步行仰望高楼并排对照">
-        <figcaption><strong>片段二 · 原生 MetaHuman 女主步行与仰望摩天楼群</strong>：真 UE 5.9 MetaHuman 女主（4K 扫描皮肤 SSS + 浓密乌黑 HairStrands 短发 + 白蓝科技夹克）步出蓝车跨过斑马线，抬头仰望 VIVARIUM、ECHO、斜撑钢架与高空巡逻无人机。</figcaption>
+        <img src="media/compare_beat2_walk.jpg?v=24b" alt="V24b 片段二：原生 MetaHuman 女主步行仰望高楼并排对照">
+        <figcaption><strong>片段二 · 女主步行与仰望摩天楼群（V24b）</strong>：全新 520 根自然眉、全密度齐肩女发与珍珠白/钴蓝机能夹克的女主步出蓝车跨过斑马线，抬头仰望 VIVARIUM、深色金属立面与高空巡逻无人机。</figcaption>
       </figure>
       <figure>
-        <img src="media/compare_beat3_carjack.jpg" alt="片段三与四：拦停枪灰跑车并掀蝴蝶门劫车驶离并排对照">
-        <figcaption><strong>片段三与四 · 举枪拦车、72° 蝴蝶门劫车与 61 岁 MetaHuman 司机落地</strong>：过肩战术瞄准拦停枪灰超跑，近身掀开 72° 真切割蝴蝶门拉出 61 岁银发酒红毛衣 MetaHuman 司机贴地翻倒，女主实坐进座舱南向加速逃逸。</figcaption>
+        <img src="media/compare_beat3_carjack.jpg?v=24b" alt="V24b 片段三与四：拦停枪灰跑车并掀蝴蝶门劫车驶离并排对照">
+        <figcaption><strong>片段三与四 · 举枪拦车、72° 蝴蝶门劫车与加速逃离（V24b）</strong>：过肩举枪拦停 ClearCoat 枪灰超跑，近身掀开 72° 蝴蝶门拉出 61 岁银发司机后南向加速逃逸，全路程 4K 湿洼倒影连贯清晰。</figcaption>
       </figure>
     </div>
 
     <div class="dual-grid">
       <figure>
-        <img src="media/gameplay_contact_sheet.jpg" alt="UE 5.9 V23 实机 35 秒零冻结全流程 12 帧接触表">
-        <figcaption><strong>V23 35 秒零冻结全流程 12 帧实机接触表</strong>：DXGI ddagrab 采集与 ffmpeg freezedetect 实测 0 冻结段，38/38 原生 MetaHuman 与 9/9 动捕全加载，36/36 行人持续移动，完整覆盖四段原帖核心体验。</figcaption>
+        <img src="media/gameplay_contact_sheet.jpg?v=24b" alt="V24b UE 5.9 实机 35 秒零冻结全流程 12 帧接触表">
+        <figcaption><strong>V24b 35 秒零冻结全流程 12 帧实机接触表</strong>：DXGI ddagrab 原生 1080p 采集 + ffmpeg freezedetect 实测 0 冻结段，完整覆盖四段原帖核心体验。</figcaption>
       </figure>
       <figure>
-        <img src="media/blender_assets_sheet.jpg" alt="V23 原生 UE 5.9 MetaHuman 四联实机特写">
-        <figcaption><strong>V23 原生 UE 5.9 MetaHuman 四联实机特写</strong>：集中展示原生 MetaHuman 女主仰拍、过肩战术举枪、61 岁银发司机蝴蝶门劫车与 36/36 连续行走街头行人。</figcaption>
+        <img src="media/blender_assets_sheet.jpg?v=24b" alt="V24b 原生 UE 5.9 MetaHuman 四联实机特写">
+        <figcaption><strong>V24b 原生 UE 5.9 MetaHuman 四联实机特写</strong>：集中展示升级后的女主眉发仰拍、过肩战术举枪、61 岁银发司机蝴蝶门劫车与 36/36 连续行走街头行人。</figcaption>
       </figure>
     </div>
   </section>
 
   <section id="iterations">
-    <h2>V23 原生 MetaHuman 与实时性能优化核心突破</h2>
+    <h2>V24b 人物·材质·交互全面升级要点</h2>
     <div class="audit-grid">
       <div class="audit-card">
-        <h3>38/38 全面升级 UE 5.9 原生 MetaHuman</h3>
-        <p>彻底淘汰旧版程序化人偶，经 UE 5.9 MetaHuman Character 管线离线构建 8 套写实角色（女主 HIGH、61 岁司机 HIGH 及 6 套多样化街头行人 MEDIUM），自带 4K 真实扫描皮肤 SSS、真实眼部角膜泪线与 Epic 参数化服饰。</p>
+        <h3>人物面部眉发与服饰精修</h3>
+        <p>为女主与 61 岁司机 2K 面部底图绘制 2x 超采样 520 根渐变微纤眉；经 <code>GroomLibrary</code> 表面传递重绑全密度 <code>Female_ChoppyLob</code> HairStrands 女发（发冠 <code>+16.8 cm</code>）；重调机能夹克为珍珠白主体 + 钴蓝袖口并解锁近景 NPC 高模。</p>
       </div>
       <div class="audit-card">
-        <h3>8/8 颅顶贴合 HairStrands 表面传递修复</h3>
-        <p>通过 `GroomLibrary.create_new_groom_binding_asset_with_path` 传入 `SKM_MH_Groom_Head` 源网格做精确表面传递，并替换浓密 `Female_ChoppyLob` 与 `Male_ClassicCrewCut`，全部 8 位不同身高角色发顶距头骨精确锁定 `+16.8 cm` 零悬空零秃顶。</p>
+        <h3>16 张 4K PBR 湿洼材质与 ClearCoat 车漆</h3>
+        <p>导入真实 4K <code>Asphalt033</code> / <code>Concrete044D</code> / <code>Metal049A</code> / <code>PavingStones138</code> 贴图，重建干湿反差锐利的雨后镜面水洼与深色赛博建筑立面，并为 5 款超跑接入 Epic 金属漆微粒法线与双层清漆。</p>
       </div>
       <div class="audit-card">
-        <h3>36/36 街头行人连续真实漫步（零原地踏步）</h3>
-        <p>将行人巡逻道对齐至净空花岗岩林荫道（`±1230/1275/1320 cm`），胶囊体抬高 `+8 cm` 脱离地砖接缝并加避障滑移与防卡死脱困，同时保留 `metahuman_base_skel` 原生 342 骨重定向模式，实测 36/36 持续移动（最短 39.8 m、平均 54.8 m）、零膝关节扭曲。</p>
+        <h3>实战射击、驾驶反馈与 NPC 交互</h3>
+        <p>新增 <code>Q</code>/右键瞄准与左键实弹射击（Lumen 枪口火光、3D 曳光弹、火花、后坐力与枪声）、<code>Shift</code> 涡轮加速、<code>Space</code> 手刹漂移、<code>L</code> 车头灯、<code>F</code> 双音喇叭、<code>V</code> 三视角切换，并修复步行接近 NPC 时的误惊散与 <code>E</code> 转身对话。</p>
       </div>
       <div class="audit-card">
-        <h3>原生 1080p HWRT 46.91 FPS / 零卡顿零冻结</h3>
-        <p>关闭 `r.HairStrands.Raytracing` 每帧发丝 BLAS 重建与行人冗余后处理 RigLogic/衣物 ControlRig、消除上车运行时 `SpawnActor` 尖峰、切换 DXGI `ddagrab` 硬件桌面复制录屏，使 38 名原生 MetaHuman 在 100% 原生 1080p 硬件光追下稳定 46.91 FPS、最高单帧 58.86 ms、`FREEZE_HITS = 0`。</p>
+        <h3>1080p 有声云串流 &amp; V24b WebGL 同步</h3>
+        <p>云端串流升级 1080p 6–20 Mbps 高码率 H.264、TSR 75% 提速与持久化自动解除静音；WebGL 极速版同步修复 829 建筑渲染、角色骨骼姿态、多倍频流动雨洼与完整射击/驾驶交互。</p>
       </div>
     </div>
   </section>
@@ -435,7 +437,7 @@
       </div>
       <div class="ref-card">
         <h3>开源游戏开发工具库与 3A 角色细化参考</h3>
-        <p>Yarad_ai 20 仓库清单及 0xTanlang 分享的 `game-model-detail` 3A 写实角色细节与 Humanoit 管线参考。</p>
+        <p>Yarad_ai 20 仓库清单及 0xTanlang 分享的 <code>game-model-detail</code> 3A 写实角色细节与 Humanoit 管线参考。</p>
         <a href="https://x.com/Yarad_ai/status/2134303837624189034" target="_blank" rel="noopener">工具库原帖 →</a> ·
         <a href="https://x.com/0xTanlang/status/2136062585925767267" target="_blank" rel="noopener">3A 角色细化参考 →</a>
       </div>
@@ -444,12 +446,12 @@
       <strong>Unreal Engine &amp; MetaHuman Credits (Epic Games EULA §9(a))：</strong><br>
       Exchange Quay uses Unreal® Engine and MetaHuman. Unreal® and MetaHuman are trademarks or registered trademarks of Epic Games, Inc. in the United States of America and elsewhere.<br>
       Unreal® Engine, Copyright 1998 – 2026, Epic Games, Inc. All rights reserved.<br>
-      <span style="color:var(--muted);">注：全部 38 位角色采用 Unreal Engine 5.9 原生 MetaHuman 资产与 HairStrands Groom 离线装配构建，受 Epic Games Unreal Engine EULA 约束（§2/§4/§8(e)/§9(a)/§17(a)/§19(b)/§22(b)(ii)）；城市场景模块化资产、C++ 驾驶/步行/劫车/36 人街区漫步系统与实机录制管线均为本项目构建。</span>
+      <span style="color:var(--muted);">注：全部角色采用 Unreal Engine 5.9 原生 MetaHuman 资产与 HairStrands Groom 离线装配构建，受 Epic Games Unreal Engine EULA 约束；城市场景模块化资产、4K PBR 湿洼材质、C++ 驾驶/射击/劫车/36 人街区漫步系统与实机录制管线均为本项目构建。</span>
     </div>
   </section>
 
   <footer>
-    <span>AI Scientist 2.0 · Exchange Quay Cyberpunk City Reproduction (V23 Native UE 5.9 MetaHuman)</span>
+    <span>AI Scientist 2.0 · Exchange Quay Cyberpunk City Reproduction (V24b Native UE 5.9 MetaHuman + 4K PBR)</span>
     <span>Exchange Quay uses Unreal® Engine &amp; MetaHuman · Copyright 1998 – 2026, Epic Games, Inc. All rights reserved.</span>
   </footer>
 </main>
@@ -474,15 +476,15 @@
   }
 
   btnOurs.addEventListener('click', () => switchSrc(
-    'media/cyberpunk_city_gameplay.mp4',
-    'media/ue5_cam1_drive.jpg',
-    '当前播放：Unreal Engine 5.9 Win64 Shipping 原生 1080p 硬件光追实机录像（DXGI ddagrab 30fps CFR 零冻结封装，引擎实测 46.91 FPS）',
+    'media/cyberpunk_city_gameplay.mp4?v=24b',
+    'media/ue5_cam1_drive.jpg?v=24b',
+    '当前播放：V24b Unreal Engine 5.9 Win64 Shipping 原生 1080p 硬件光追实机录像（4K 湿沥青水洼 + ClearCoat 超跑 + 新眉发与机能服，0 冻结段）',
     false, btnOurs, btnCmp
   ));
   btnCmp.addEventListener('click', () => switchSrc(
-    'media/cyberpunk_city_sidebyside.mp4',
-    'media/compare_beat1_drive.jpg',
-    '当前播放：原帖（左）与 UE 5.9 实机（右）逐段并排对照视频，1920×590 全幅无裁切',
+    'media/cyberpunk_city_sidebyside.mp4?v=24b',
+    'media/compare_beat1_drive.jpg?v=24b',
+    '当前播放：原帖（左）与 V24b UE 5.9 实机（右）逐段并排对照视频，1920×590 全幅无裁切',
     true, btnCmp, btnOurs
   ));
 </script>
